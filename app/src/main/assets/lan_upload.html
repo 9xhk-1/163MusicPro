@@ -16,6 +16,9 @@
   --accent-bright:#5fe3d8;
   --accent-dim:rgba(57,197,187,.12);
   --accent-edge:rgba(57,197,187,.34);
+  /* 手表主题色原值（服务端 applyTheme 注入真实色，如必刷题绿 #93d50a）。
+     JS 会基于它派生深浅两套 accent，保证浅色下同色相压暗、不串成青绿。 */
+  --accent-raw:#39c5bb;
 
   --bg:#0b1111;
   --panel:#131b1b;
@@ -48,18 +51,22 @@
          inset 0 0 40px rgba(57,197,187,.06);
 }
 
-/* 浅色主题（2026-11-29 重做：之前灰绿底发闷显脏，改中性冷白 + 纯白卡片 + 淡描边） */
+/* 浅色主题（2026-11-29 重做：之前灰绿底发闷显脏，改中性冷白 + 纯白卡片 + 淡描边）
+   注意：下面的 accent 系列用与深色主题**完全相同**的占位值（39c5bb 系），
+   这样服务端 applyTheme() 的字符串替换能同时命中深色/浅色两块 ——
+   否则浅色块写死 #0d9488 会把手表主题色（如必刷题绿 #93d50a）覆盖回青绿。
+   浅色下对比度由后面的 [data-theme="light"] 单独降饱和处理。 */
 [data-theme="light"]{
-  --accent:#0d9488;
-  --accent-bright:#0f766e;
-  --accent-dim:rgba(13,148,136,.10);
-  --accent-edge:rgba(13,148,136,.28);
+  --accent:#39c5bb;
+  --accent-bright:#5fe3d8;
+  --accent-dim:rgba(57,197,187,.12);
+  --accent-edge:rgba(57,197,187,.34);
 
   /* 底色接近纯白、带极淡冷调；卡片纯白浮起来，靠阴影和浅描边分层，不再靠灰绿 */
-  --bg:#f7f9fa;
+  --bg:#f5f8f8;
   --panel:#ffffff;
-  --panel-2:#f4f7f7;
-  --stroke:#e3eae9;
+  --panel-2:#eef3f3;    /* 与 bg 拉开一点，队列行/内嵌块才不糊成一片 */
+  --stroke:#dde5e4;
 
   --fg:#152322;
   --fg-dim:#647573;
@@ -69,18 +76,21 @@
   --warn:#b45309;
   --warn-dim:rgba(180,83,9,.09);
   --warn-edge:rgba(180,83,9,.28);
-  --good:#0d9488;
+  --good:#39c5bb;
 
-  --veil:rgba(247,249,250,.55);
+  /* 浅色下背景图盖更实的白雾（0.78），避免图的杂色透上来显脏 */
+  --veil:rgba(245,248,248,.78);
   --track:rgba(21,35,34,.10);
   /* 浅色下卡片用一层极轻阴影代替深色主题的描边，视觉更干净 */
-  --card-shadow:0 1px 2px rgba(16,32,30,.05), 0 2px 10px rgba(16,32,30,.04);
+  --card-shadow:0 1px 2px rgba(16,32,30,.06), 0 3px 14px rgba(16,32,30,.06);
   /* 浅色主题下光晕收敛，避免发灰发脏 */
   --glow:0 1px 2px rgba(16,32,30,.05);
 }
 
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
+/* html 底色作为最底层兜底：无论背景图加载成功、失败、还是滚动露出，都不会变纯黑 */
+html{background:var(--bg)}
 body{
   margin:0;color:var(--fg);
   background:
@@ -91,17 +101,21 @@ body{
   display:flex;justify-content:center;
   padding:16px;
 }
-/* 背景图（手表端 /api/lan-bg 下发，2K）：铺在 body 底层 + 主题蒙版保证文字可读 */
-body.has-bg{
-  background-image:var(--bg-image), var(--veil);
-  background-size:cover;
-  background-position:center top;
-  background-repeat:no-repeat;
-  background-attachment:fixed;
+/* 背景图（手表端 /api/lan-bg 下发，2K）
+   2026-11-29 重做，修「背景图一闪而过变纯黑」：
+   旧写法用 body{background-image: 图, 蒙版} 覆盖，既丢了底色（图没铺满就露黑），
+   又把蒙版叠在图后面（顺序反了，等于没蒙版，暗图看着就是纯黑）。
+   现在：图铺 html 固定层，蒙版压在图上，body 底色始终兜底。 */
+html.has-bg{ background:var(--bg); }
+html.has-bg body{ background:transparent; }      /* 让出底层给背景图 */
+html.has-bg::before{
+  content:"";position:fixed;inset:0;z-index:-2;
+  background:var(--bg-image) center top/cover no-repeat;
 }
-/* 手机端 fixed 背景滚动易掉帧 / iOS 上失效：改 scroll，并按内容高度铺满 */
-@media (max-width:560px){
-  body.has-bg{background-attachment:scroll;background-position:center top;background-size:cover}
+html.has-bg::after{
+  content:"";position:fixed;inset:0;z-index:-1;   /* 蒙版在图上，保证文字可读 */
+  background:var(--veil);
+  pointer-events:none;
 }
 .app{width:100%;max-width:760px;display:flex;flex-direction:column;min-height:100%}
 
@@ -634,6 +648,76 @@ const THEME_KEY = 'lan_upload_theme';
 const SUN = '<path d="M12 3v2m0 14v2M5.6 5.6l1.4 1.4m10 10 1.4 1.4M3 12h2m14 0h2M5.6 18.4 7 17m10-10 1.4-1.4"/><circle cx="12" cy="12" r="4"/>';
 const MOON = '<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5z"/>';
 
+/* ---------- 主题色派生（2026-11-29） ----------
+   手表主题色由服务端注入到 --accent-raw（如必刷题绿 #93d50a）。
+   深色：直接用原色（若亮度太低则提亮，保证在黑底上看得见）。
+   浅色：保持同一色相、把亮度压到可读区间（白底上亮绿几乎看不见），
+         而不是换成写死的青绿 —— 这正是之前「切浅色主题色莫名其妙变深」的根因。 */
+function hexToRgb(hex){
+  const m = (hex || '').replace('#','').match(/^([0-9a-f]{6})$/i);
+  if (!m) return null;
+  const n = parseInt(m[1], 16);
+  return { r:(n>>16)&255, g:(n>>8)&255, b:n&255 };
+}
+function rgbToHsl(r,g,b){
+  r/=255; g/=255; b/=255;
+  const max=Math.max(r,g,b), min=Math.min(r,g,b);
+  let h=0, s=0, l=(max+min)/2;
+  const d=max-min;
+  if (d){
+    s = l>0.5 ? d/(2-max-min) : d/(max+min);
+    switch(max){
+      case r: h=(g-b)/d+(g<b?6:0); break;
+      case g: h=(b-r)/d+2; break;
+      default:h=(r-g)/d+4;
+    }
+    h/=6;
+  }
+  return {h:h*360, s, l};
+}
+function hslToHex(h,s,l){
+  h=((h%360)+360)%360/360;
+  const hue=(p,q,t)=>{ if(t<0)t+=1; if(t>1)t-=1;
+    if(t<1/6)return p+(q-p)*6*t; if(t<1/2)return q;
+    if(t<2/3)return p+(q-p)*(2/3-t)*6; return p; };
+  let r,g,b;
+  if (s===0){ r=g=b=l; }
+  else { const q=l<0.5?l*(1+s):l+s-l*s, p=2*l-q;
+    r=hue(p,q,h+1/3); g=hue(p,q,h); b=hue(p,q,h-1/3); }
+  const to=v=>Math.round(v*255).toString(16).padStart(2,'0');
+  return '#'+to(r)+to(g)+to(b);
+}
+function rgba(h,s,l,a){
+  // 由 hsl 生成 rgba 字符串（用于 dim / edge）
+  const hex = hslToHex(h,s,l).replace('#','');
+  const r=parseInt(hex.slice(0,2),16), g=parseInt(hex.slice(2,4),16), b=parseInt(hex.slice(4,6),16);
+  return `rgba(${r},${g},${b},${a})`;
+}
+function applyAccent(t){
+  const root = document.documentElement;
+  const raw = getComputedStyle(root).getPropertyValue('--accent-raw').trim() || '#39c5bb';
+  const c = hexToRgb(raw);
+  if (!c) return;
+  const hsl = rgbToHsl(c.r, c.g, c.b);
+  let s = hsl.s, l = hsl.l;
+  if (t === 'light'){
+    // 浅色：色相不变，饱和度略降、亮度压到 0.36~0.46（白底可读且不发脏）
+    s = Math.min(Math.max(s, 0.35), 0.72);
+    l = Math.min(Math.max(l, 0.36), 0.46);
+  } else {
+    // 深色：仅在确实过暗时提亮（深蓝/深紫在黑底上会糊），否则保留手表原色
+    if (l < 0.35) l = 0.6;
+    s = Math.min(Math.max(s, 0.4), 0.95);
+  }
+  const base = hslToHex(hsl.h, s, l);
+  const bright = hslToHex(hsl.h, Math.min(1, s + 0.1), Math.min(0.94, l + 0.16));
+  root.style.setProperty('--accent', base);
+  root.style.setProperty('--accent-bright', bright);
+  root.style.setProperty('--accent-dim', rgba(hsl.h, s, l, 0.12));
+  root.style.setProperty('--accent-edge', rgba(hsl.h, s, l, 0.34));
+  root.style.setProperty('--good', base);
+}
+
 function applyTheme(t){
   document.documentElement.setAttribute('data-theme', t);
   // 图标显示「切过去会变成什么」：深色时显示月亮（点了变浅），浅色时显示太阳
@@ -641,6 +725,8 @@ function applyTheme(t){
   // 同步浏览器地址栏/系统 UI 的主题色
   const meta = document.getElementById('metaTheme');
   if (meta) meta.setAttribute('content', t === 'dark' ? '#0d1212' : '#f2f5f4');
+  // 重新派生主题色（关键：切浅色不再变青绿）
+  try{ applyAccent(t); }catch(e){}
   try{ localStorage.setItem(THEME_KEY, t); }catch(e){}
 }
 function currentTheme(){
@@ -670,10 +756,14 @@ function initTheme(){
 function loadBgImage(){
   const img = new Image();
   img.onload = () => {
-    document.body.style.setProperty('--bg-image', 'url(' + img.src + ')');
-    document.body.classList.add('has-bg');
+    // 挂在 html 上（不是 body）：body 的渐变底色始终兜底，不再出现「变纯黑」
+    document.documentElement.style.setProperty('--bg-image', 'url("' + img.src + '")');
+    document.documentElement.classList.add('has-bg');
   };
-  img.onerror = () => { /* 没有设置背景图：忽略 */ };
+  img.onerror = () => {
+    // 没有背景图或加载失败：移除标记，保持纯色渐变底
+    document.documentElement.classList.remove('has-bg');
+  };
   img.src = '/api/lan-bg?t=' + Date.now();
 }
 function clock(ms){

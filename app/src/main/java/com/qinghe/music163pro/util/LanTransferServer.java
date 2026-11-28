@@ -319,6 +319,7 @@ public final class LanTransferServer {
             String dim = String.format(java.util.Locale.ROOT, "rgba(%d,%d,%d,.12)", r, g, b);
             String line = String.format(java.util.Locale.ROOT, "rgba(%d,%d,%d,.34)", r, g, b);
             html = html
+                    .replace("--accent-raw:#39c5bb", "--accent-raw:" + hex)
                     .replace("--accent:#39c5bb", "--accent:" + hex)
                     .replace("--accent-strong:#5fe3d8", "--accent-strong:" + strong)
                     .replace("--accent-bright:#5fe3d8", "--accent-bright:" + strong)
@@ -331,12 +332,10 @@ public final class LanTransferServer {
                     .replace("#5FE3D8", strong).replace("#5fe3d8", strong)
                     .replace("rgba(57,197,187", "rgba(" + r + "," + g + "," + b)
                     .replace("rgba(95,227,216", "rgba(" + sr + "," + sg + "," + sb);
-            // 需求 2026-11-21 任务 1：设置过「局域网网页背景」时，给页面注入背景样式
-            if (LanPageBackground.has(appContext)) {
-                html = html.replace("</head>",
-                        "<style>body{background:url('/api/lan-bg') center/cover no-repeat fixed;"
-                                + "}</style></head>");
-            }
+            // 2026-11-29：不再往 </head> 注入 body{background:...}。
+            // 之前的简写会覆盖页面 body 的渐变底色，且与前端 loadBgImage() 的
+            // 「has-bg」机制打架 —— 造成「背景图一闪而过、然后变纯黑」。
+            // 背景图统一由前端 loadBgImage() 加载并叠在底色之上（见 lan_upload.html）。
             return html;
         } catch (Throwable ignored) {
             return html;
