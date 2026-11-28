@@ -797,6 +797,45 @@ public class MusicPlayerManager {
         return 0;
     }
 
+    /**
+     * 线程安全地取播放进度（供局域网监控等后台线程调用，2026-11-28 修「网页监控读不到 B 站进度」）。
+     *
+     * <p>普通网易云歌曲走 MediaPlayer，跨线程读 getCurrentPosition() 没事；但 B 站音频走
+     * ExoPlayer，ExoPlayer 要求**只能在主线程访问**，后台线程直接调会抛
+     * {@code IllegalStateException: Player is accessed on the wrong thread}，
+     * 被 catch 后返回 0 —— 网页监控的进度条就永远停在 0。这里把读取 post 到主线程，
+     * 用 latch 等结果（最多 500ms，避免主线程卡死时永久阻塞）。</p>
+     *
+     * @param out 长度至少 3 的数组：out[0]=positionMs、out[1]=durationMs、out[2]=playing?1:0
+     */
+    public void queryPlaybackProgressForStatus(final long[] out) {
+        if (out == null || out.length < 3) {
+            return;
+        }
+        if (Looper.myLooper() == Looper.getMainLooper()) {
+            out[0] = Math.max(0, getCurrentPosition());
+            out[1] = Math.max(0, getDuration());
+            out[2] = isPlaying() ? 1 : 0;
+            return;
+        }
+        final java.util.concurrent.CountDownLatch latch = new java.util.concurrent.CountDownLatch(1);
+        mainHandler.post(() -> {
+            try {
+                out[0] = Math.max(0, getCurrentPosition());
+                out[1] = Math.max(0, getDuration());
+                out[2] = isPlaying() ? 1 : 0;
+            } catch (Throwable ignored) {
+            } finally {
+                latch.countDown();
+            }
+        });
+        try {
+            latch.await(500, java.util.concurrent.TimeUnit.MILLISECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
     public void seekTo(int positionMs) {
         int target = Math.max(0, positionMs);
         // 进度条拖到最右端时，上层算出来的就是 duration。这里夹到 duration-1，

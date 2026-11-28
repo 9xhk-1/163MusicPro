@@ -995,14 +995,19 @@ public final class LanTransferServer {
             com.qinghe.music163pro.player.MusicPlayerManager pm =
                     com.qinghe.music163pro.player.MusicPlayerManager.getInstance();
             if (pm != null) {
-                playing = pm.isPlaying();
+                // 2026-11-28 修「网页监控读不到 B 站进度」：本方法跑在 HTTP 工作线程，
+                // 而 B 站音频用 ExoPlayer（只允许主线程访问），直接调 getCurrentPosition()
+                // 会抛异常被 catch 成 0。统一走线程安全的 queryPlaybackProgressForStatus。
+                long[] progress = new long[3];
+                pm.queryPlaybackProgressForStatus(progress);
+                position = progress[0];
+                duration = progress[1];
+                playing = progress[2] == 1;
                 com.qinghe.music163pro.model.Song song = pm.getCurrentSong();
                 if (song != null) {
                     songName = song.getName() == null ? "" : song.getName();
                     artist = song.getArtist() == null ? "" : song.getArtist();
                 }
-                position = Math.max(0, pm.getCurrentPosition());
-                duration = Math.max(0, pm.getDuration());
                 if (pm.getPlayMode() != null) {
                     playMode = pm.getPlayMode().name();
                 }
@@ -1110,7 +1115,6 @@ public final class LanTransferServer {
                 + "\"memMaxMb\":" + memMaxMb + ","
                 + "\"cpuPercent\":" + cpuPercent + ","
                 // 2026-11-28：网页监控的「更新于」靠这个时间戳，没有它就只能显示静态文案
-                + "\"ts\":" + System.currentTimeMillis() + ","
                 + "\"ts\":" + System.currentTimeMillis()
                 + "}";
     }

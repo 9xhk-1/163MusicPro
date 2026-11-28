@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>模拟手表 · 局域网多设备传输测试</title>
+<style>
+  :root{
+    --bg:#000; --surface:#1b1b1f; --surface2:#24242b; --accent:#b39ddb;
+    --text:#fff; --muted:#9aa0aa; --danger:#cf6679; --ok:#7ee0a0;
+    --r-card:18px; --r-btn:999px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-size:14px}
+  body{padding:12px;max-width:760px;margin:0 auto}
+  header{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .dot{width:10px;height:10px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok)}
+  h1{font-size:17px;margin:0;font-weight:600}
+  .ident{margin-left:auto;font-size:11px;color:var(--muted);text-align:right;line-height:1.4}
+  .card{background:var(--surface);border-radius:var(--r-card);padding:14px;margin-bottom:12px}
+  .card h2{font-size:13px;margin:0 0 10px;color:var(--muted);font-weight:600;letter-spacing:.5px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  button{font:inherit;color:var(--text);background:var(--surface2);border:0;
+    border-radius:var(--r-btn);padding:9px 16px;cursor:pointer;transition:.15s}
+  button:hover{filter:brightness(1.15)}
+  button:active{transform:scale(.96)}
+  button.primary{background:var(--accent);color:#1a1024;font-weight:600}
+  button.danger{background:var(--danger);color:#fff}
+  button:disabled{opacity:.4;cursor:not-allowed}
+  input[type=file]{display:none}
+  .tabs{display:flex;gap:6px;margin-bottom:12px}
+  .tabs button{flex:1;background:var(--surface)}
+  .tabs button.on{background:var(--accent);color:#1a1024;font-weight:600}
+  .list{display:flex;flex-direction:column;gap:8px}
+  .item{display:flex;align-items:center;gap:10px;background:var(--surface2);
+    border-radius:12px;padding:10px 12px}
+  .item .meta{flex:1;min-width:0}
+  .item .name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .item .sub{font-size:11px;color:var(--muted);margin-top:2px}
+  .item input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+  .dev{display:flex;align-items:center;gap:8px;background:var(--surface2);
+    border-radius:12px;padding:10px 12px;cursor:pointer}
+  .dev.sel{outline:2px solid var(--accent)}
+  .dev .badge{font-size:10px;padding:2px 8px;border-radius:999px;background:#333;color:#ccc}
+  .dev.self .badge{background:var(--accent);color:#1a1024}
+  .empty{color:var(--muted);font-size:12px;text-align:center;padding:18px 0}
+  .stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+  .stat div{background:var(--surface2);border-radius:12px;padding:10px}
+  .stat b{display:block;font-size:16px;margin-top:3px}
+  .stat span{font-size:11px;color:var(--muted)}
+  .log{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;color:var(--muted);
+    max-height:150px;overflow:auto;line-height:1.6}
+  .log .ok{color:var(--ok)} .log .err{color:var(--danger)}
+  .hint{font-size:11px;color:var(--muted);line-height:1.6;margin-top:8px}
+  code{background:#222;padding:1px 5px;border-radius:4px;color:#d7c4ff}
+</style>
+</head>
+<body>
+<header>
+  <span class="dot" id="dot"></span>
+  <h1>模拟手表</h1>
+  <div class="ident"><span id="myName">?</span><br><span id="myAddr">?</span></div>
+</header>
+
+<div class="tabs">
+  <button id="tabSend" class="on" onclick="switchTab('send')">发送</button>
+  <button id="tabRecv" onclick="switchTab('recv')">接收</button>
+  <button id="tabStat" onclick="switchTab('stat')">状态监控</button>
+</div>
+
+<!-- 发送 -->
+<section id="paneSend">
+  <div class="card">
+    <h2>目标设备（可多选）</h2>
+    <div class="list" id="devList"><div class="empty">扫描中…</div></div>
+    <div class="row" style="margin-top:10px">
+      <button onclick="scanDevices()">重新扫描</button>
+      <label class="hint" style="margin:0">
+        <input type="checkbox" id="selfTarget" checked style="width:auto;vertical-align:middle">
+        发给提供页面的这台手表
+      </label>
+    </div>
+  </div>
+  <div class="card">
+    <h2>待传文件</h2>
+    <div class="list" id="fileList"><div class="empty">还没有文件，点下面按钮添加</div></div>
+    <div class="row" style="margin-top:10px">
+      <button class="primary" onclick="document.getElementById('picker').click()">＋ 选择文件</button>
+      <button onclick="toggleMulti()" id="btnMulti">多选</button>
+      <button class="danger" id="btnClear" onclick="clearFiles()">清空</button>
+      <button class="primary" onclick="sendFiles()">发送到已选设备</button>
+    </div>
+    <input type="file" id="picker" multiple>
+    <div class="hint">拖拽文件到本页也能添加。多选后勾选要发的文件，删除只删勾选的。</div>
+  </div>
+</section>
+
+<!-- 接收 -->
+<section id="paneRecv" style="display:none">
+  <div class="card">
+    <h2>收件箱（别人发给本表的文件）</h2>
+    <div class="list" id="inboxList"><div class="empty">收件箱为空</div></div>
+    <div class="row" style="margin-top:10px">
+      <button onclick="loadInbox()">刷新</button>
+    </div>
+  </div>
+</section>
+
+<!-- 状态 -->
+<section id="paneStat" style="display:none">
+  <div class="card">
+    <h2>本机（模拟手表）状态</h2>
+    <div class="stat" id="selfStat"></div>
+  </div>
+  <div class="card">
+    <h2>切换监控目标</h2>
+    <div class="list" id="monList"><div class="empty">扫描中…</div></div>
+    <div class="stat" id="monStat" style="margin-top:10px"></div>
+    <div class="hint">每秒自动刷新（与真网页端一致）。</div>
+  </div>
+</section>
+
+<div class="card">
+  <h2>日志</h2>
+  <div class="log" id="log"></div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+let MY=null, devList=[], multi=false, monTarget=null;
+
+function log(msg,cls){
+  const d=document.createElement('div');
+  d.className=cls||'';
+  d.textContent='['+new Date().toLocaleTimeString()+'] '+msg;
+  $('log').appendChild(d); $('log').scrollTop=$('log').scrollHeight;
+}
+
+async function init(){
+  try{
+    MY=await (await fetch('/api/status',{cache:'no-store'})).json();
+    $('myName').textContent=MY.name||'模拟手表';
+    $('myAddr').textContent=location.host;
+    log('本表已就绪：'+(MY.name||'')+' @ '+location.host,'ok');
+  }catch(e){ log('读取本机状态失败：'+e,'err'); }
+  scanDevices(); loadInbox(); setInterval(refreshStat,1000);
+}
+
+async function scanDevices(){
+  try{
+    const r=await fetch('/api/devices?t='+Date.now(),{cache:'no-store'});
+    const d=await r.json();
+    devList=d.devices||[];
+    renderDevs();
+    renderMon();
+    log('扫描到 '+devList.length+' 台其它设备');
+  }catch(e){ log('扫描失败：'+e,'err'); }
+}
+
+function renderDevs(){
+  const el=$('devList'); el.innerHTML='';
+  if(!devList.length){ el.innerHTML='<div class="empty">没有发现其它设备（可多开几个实例，或用 --peer 指定）</div>'; }
+  devList.forEach((d,i)=>{
+    const row=document.createElement('div');
+    row.className='dev'+(d.__sel?' sel':'');
+    row.innerHTML='<span class="badge">设备</span><div class="meta"><div class="name"></div>'+
+      '<div class="sub"></div></div>';
+    row.querySelector('.name').textContent=d.name||d.ip;
+    row.querySelector('.sub').textContent=d.ip+':' +d.port;
+    row.onclick=()=>{ d.__sel=!d.__sel; renderDevs(); };
+    el.appendChild(row);
+  });
+}
+
+function renderMon(){
+  const el=$('monList'); el.innerHTML='';
+  if(!devList.length){ el.innerHTML='<div class="empty">无其它设备</div>'; return; }
+  if(!monTarget || !devList.find(d=>d.key===monTarget)) monTarget=devList[0].key;
+  devList.forEach(d=>{
+    const row=document.createElement('div');
+    row.className='dev'+(d.key===monTarget?' sel':'');
+    row.innerHTML='<span class="badge">'+(d.key===monTarget?'监控中':'设备')+'</span>'+
+      '<div class="meta"><div class="name"></div></div>';
+    row.querySelector('.name').textContent=(d.name||d.ip)+'  ('+d.ip+')';
+    row.onclick=()=>{ monTarget=d.key; renderMon(); refreshStat(); };
+    el.appendChild(row);
+  });
+}
+
+async function refreshStat(){
+  try{
+    const s=await (await fetch('/api/status',{cache:'no-store'})).json();
+    $('selfStat').innerHTML=statHtml(s,true);
+    $('dot').style.background=s.rx?'var(--ok)':'var(--muted)';
+  }catch(e){}
+  if(monTarget){
+    const d=devList.find(x=>x.key===monTarget);
+    if(d){
+      try{
+        const s=await (await fetch(d.base+'/api/status',{cache:'no-store'})).json();
+        $('monStat').innerHTML=statHtml(s,false);
+      }catch(e){ $('monStat').innerHTML='<div class="empty">目标不可达</div>'; }
+    }
+  }
+}
+function statHtml(s,self){
+  const kb=n=>n>0?Math.round(n/1024)+' MB':'—';
+  return '<div><span>播放</span><b>'+(s.playing?'▶':'—')+'</b></div>'+
+    '<div><span>音量</span><b>'+(s.volume??'—')+'%</b></div>'+
+    '<div><span>电量</span><b>'+(s.battery??'—')+'%</b></div>'+
+    '<div><span>网络</span><b style="font-size:12px">'+(s.network||'—')+'</b></div>'+
+    '<div><span>内存</span><b>'+kb(s.memUsedMb)+'</b></div>'+
+    '<div><span>已收文件</span><b>'+(s.received??0)+'</b></div>'+
+    '<div><span>接收服务</span><b style="font-size:12px">'+(s.rx?'开启':'关闭')+'</b></div>'+
+    (self?'<div><span>更新于</span><b style="font-size:11px">'+
+      new Date(s.ts||Date.now()).toLocaleTimeString()+'</b></div>':'');
+}
+
+// ---------- 文件 ----------
+let files=[];
+function renderFiles(){
+  const el=$('fileList'); el.innerHTML='';
+  if(!files.length){ el.innerHTML='<div class="empty">还没有文件，点下面按钮添加</div>'; return; }
+  files.forEach((f,i)=>{
+    const row=document.createElement('div'); row.className='item';
+    if(multi){
+      const cb=document.createElement('input'); cb.type='checkbox'; cb.checked=!!f.sel;
+      cb.onchange=()=>{f.sel=cb.checked;}; row.appendChild(cb);
+    }
+    row.innerHTML+='<div class="meta"><div class="name"></div><div class="sub"></div></div>';
+    row.querySelector('.name').textContent=f.file.name;
+    row.querySelector('.sub').textContent=fmtSize(f.file.size);
+    el.appendChild(row);
+  });
+}
+function fmtSize(n){ return n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(1)+' MB'; }
+function addFiles(list){
+  const arr=Array.from(list||[]);
+  arr.forEach(f=>files.push({file:f,sel:false}));
+  if(arr.length){ renderFiles(); log('添加 '+arr.length+' 个文件'); }
+}
+$('picker').addEventListener('change',e=>{ addFiles(e.target.files); e.target.value=''; });
+document.body.addEventListener('dragover',e=>e.preventDefault());
+document.body.addEventListener('drop',e=>{ e.preventDefault(); addFiles(e.dataTransfer.files); });
+
+function toggleMulti(){ multi=!multi; $('btnMulti').textContent=multi?'完成多选':'多选'; renderFiles(); }
+function clearFiles(){
+  const del=multi?files.filter(f=>f.sel):files;
+  if(!del.length){ log('当前无可操作文件'); return; }
+  files=multi?files.filter(f=>!f.sel):[]; renderFiles(); log('已移除 '+del.length+' 个文件');
+}
+
+// ---------- 发送 ----------
+async function sendFiles(){
+  const targets=[];
+  if($('selfTarget').checked) targets.push({key:'self',base:'',name:'本机手表'});
+  devList.forEach(d=>{ if(d.__sel) targets.push(d); });
+  const toSend=multi?files.filter(f=>f.sel):files;
+  if(!targets.length){ log('没有选目标设备','err'); return; }
+  if(!toSend.length){ log('当前无可操作文件','err'); return; }
+  for(const t of targets){
+    for(const f of toSend){
+      const url=t.base+'/upload?name='+encodeURIComponent(f.file.name);
+      try{
+        const r=await fetch(url,{method:'POST',body:f.file});
+        const j=await r.json();
+        log((j.ok?'✓ ':'✗ ')+'发给 '+(t.name||t.key)+'：'+f.file.name,j.ok?'ok':'err');
+      }catch(e){ log('发给 '+(t.name||t.key)+' 失败：'+e,'err'); }
+    }
+  }
+  loadInbox();
+}
+
+// ---------- 接收 ----------
+async function loadInbox(){
+  try{
+    const r=await fetch('/api/inbox?t='+Date.now(),{cache:'no-store'});
+    const d=await r.json();
+    const items=d.files||d.received||d.inbox||[];
+    const el=$('inboxList'); el.innerHTML='';
+    if(!items.length){ el.innerHTML='<div class="empty">收件箱为空</div>'; return; }
+    items.forEach(it=>{
+      const row=document.createElement('div'); row.className='item';
+      row.innerHTML='<div class="meta"><div class="name"></div><div class="sub"></div></div>';
+      row.querySelector('.name').textContent=it.name;
+      row.querySelector('.sub').textContent=fmtSize(it.size||0)+' · 来自 '+(it.from||'?');
+      const a=document.createElement('button'); a.textContent='下载';
+      // 真服务 /api/download/{name} 按文件名取（不是收件箱 rx id）
+      a.onclick=()=>{ location.href='/api/download/'+encodeURIComponent(it.name); };
+      row.appendChild(a);
+      el.appendChild(row);
+    });
+  }catch(e){ log('读取收件箱失败：'+e,'err'); }
+}
+
+// ---------- tab ----------
+function switchTab(t){
+  ['send','recv','stat'].forEach(x=>{
+    $('pane'+x[0].toUpperCase()+x.slice(1)).style.display=(x===t?'':'none');
+    $('tab'+x[0].toUpperCase()+x.slice(1)).className=(x===t?'on':'');
+  });
+  if(t==='recv') loadInbox();
+  if(t==='stat') refreshStat();
+}
+
+init();
+</script>
+</body>
+</html>
