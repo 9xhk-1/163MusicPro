@@ -1,2 +1,3 @@
-prototype/mock_watch_files/
-prototype/.mock_*.log
+mock_watch_files/
+.mock_*.log
+shot_*.png
