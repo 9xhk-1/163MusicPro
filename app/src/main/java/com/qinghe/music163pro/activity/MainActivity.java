@@ -5815,7 +5815,9 @@ public class MainActivity extends AppCompatActivity implements MusicPlayerManage
 
         final LinearLayout panel = new LinearLayout(this);
         panel.setOrientation(LinearLayout.VERTICAL);
-        panel.setPadding(dp(14), dp(10), dp(14), dp(10));
+        // 2026-11-29：屏幕仅 224dp 宽（378px@270dpi），原来 14+14 内边距 + 22+22 外边距
+        // 把可用宽度吃到只剩 ~152dp，MaterialButton 的 minWidth=88dp 塞不下两个 → 文字竖排。
+        panel.setPadding(dp(10), dp(8), dp(10), dp(8));
         panel.setBackground(com.qinghe.music163pro.util.UiKit.roundedFill(this, 0xF2202024));
 
         // 2026-11-29：面板内容（标题+提示+A/B 两行+两个按钮）在小屏手表上会超出屏幕，
@@ -5829,8 +5831,8 @@ public class MainActivity extends AppCompatActivity implements MusicPlayerManage
         FrameLayout.LayoutParams panelParams = new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT);
         panelParams.gravity = Gravity.CENTER;
-        panelParams.leftMargin = dp(22);
-        panelParams.rightMargin = dp(22);
+        panelParams.leftMargin = dp(6);
+        panelParams.rightMargin = dp(6);
         // 最大高度 = 屏幕高度的 88%，超出即内部滚动，绝不让按钮顶出屏幕
         int maxH = (int) (getResources().getDisplayMetrics().heightPixels * 0.88f);
         panelParams.height = Math.min(maxH, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -5860,7 +5862,10 @@ public class MainActivity extends AppCompatActivity implements MusicPlayerManage
         title.setTextColor(0xFFFFFFFF);
         title.setTextSize(14);
         title.setGravity(Gravity.CENTER);
-        title.setPadding(dp(40), 0, dp(40), 0);
+        title.setMaxLines(1);
+        title.setSingleLine(true);
+        // 窄屏（224dp）下原来 40dp 左右 padding 把标题挤成竖排，收到 30dp 且不换行
+        title.setPadding(dp(30), 0, dp(30), 0);
         FrameLayout.LayoutParams titleParams = new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT);
         titleParams.gravity = Gravity.CENTER;
@@ -5911,7 +5916,7 @@ public class MainActivity extends AppCompatActivity implements MusicPlayerManage
         btnRow.setOrientation(LinearLayout.HORIZONTAL);
         btnRow.setPadding(0, dp(4), 0, 0);
 
-        TextView btnStart = abButton("开始循环", () -> {
+        TextView btnStart = abButton("开始", () -> {
             if (abStartMs < 0 || abEndMs <= abStartMs) {
                 com.qinghe.music163pro.util.UiKit.toast(this, "B 点要大于 A 点");
                 return;
@@ -5926,7 +5931,7 @@ public class MainActivity extends AppCompatActivity implements MusicPlayerManage
         btnStart.setLayoutParams(startLp);
         btnRow.addView(btnStart);
 
-        TextView btnClear = abButton("停止并清除", () -> {
+        TextView btnClear = abButton("清除", () -> {
             stopAbLoop();
             abStartMs = -1;
             abEndMs = -1;
@@ -5969,7 +5974,7 @@ public class MainActivity extends AppCompatActivity implements MusicPlayerManage
         label.setTextColor(0xFFFFFFFF);
         label.setTextSize(14);
         label.setGravity(Gravity.CENTER);
-        label.setPadding(0, 0, dp(6), 0);
+        label.setPadding(0, 0, dp(4), 0);
         row.addView(label);
 
         EditText et = new EditText(this);
@@ -5998,11 +6003,13 @@ public class MainActivity extends AppCompatActivity implements MusicPlayerManage
         }
 
         TextView now = new TextView(this);
-        now.setText("取当前点");
+        // 窄屏：原文案「取当前点」4 字 + 8dp 内边距把输入框挤到只剩「m:」，缩短成「取点」
+        now.setText("取点");
         now.setTextColor(com.qinghe.music163pro.util.UiKit.COLOR_ACCENT);
         now.setTextSize(11);
         now.setGravity(Gravity.CENTER);
-        now.setPadding(dp(8), dp(6), dp(8), dp(6));
+        now.setSingleLine(true);
+        now.setPadding(dp(6), dp(6), dp(6), dp(6));
         now.setBackground(com.qinghe.music163pro.util.UiKit.roundedFill(this, 0xFF2D2D2D));
         now.setClickable(true);
         now.setFocusable(true);
@@ -6074,6 +6081,18 @@ public class MainActivity extends AppCompatActivity implements MusicPlayerManage
         // M3E：胶囊按钮（tonal）
         com.google.android.material.button.MaterialButton btn =
                 com.qinghe.music163pro.util.UiKit.m3Button(this, label, false);
+        // 2026-11-29：截图事故根因 —— MaterialButton 默认 minWidth=88dp，屏幕仅 224dp 宽，
+        // 两个按钮并排需要 176dp + 边距，超出可用宽度后文字被压成一字一行（「av10492」观感）。
+        // 解除最小宽度、收紧左右 padding，让两个按钮真正能并排。
+        btn.setMinWidth(0);
+        btn.setMinimumWidth(0);
+        btn.setMinimumHeight(dp(34));
+        btn.setMinHeight(dp(34));
+        btn.setPadding(dp(4), 0, dp(4), 0);
+        btn.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 12);
+        btn.setSingleLine(true);
+        btn.setMaxLines(1);
+        btn.setEllipsize(android.text.TextUtils.TruncateAt.END);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         lp.bottomMargin = dp(4);
