@@ -38,6 +38,9 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 HTML_FILE = HERE / "mock_watch.html"
+# 真实传歌网页（App 内置资源）。用 --page 指定时改为 serve 它，
+# 方便在电脑上直接调真实网页的深/浅主题与多设备传输。
+REAL_UPLOAD_PAGE = HERE.parent / "app" / "src" / "main" / "assets" / "lan_upload.html"
 
 UDP_PORT = 45871
 MAGIC = "163MUSICPLUS_LAN/1"
@@ -52,6 +55,7 @@ CFG = {
     "save_dir": None,
     "inbox": [],          # [{id,name,size,time,from,path}]
     "rx_seq": 0,
+    "page": HTML_FILE,
     "lock": threading.Lock(),
 }
 
@@ -203,9 +207,9 @@ class Handler(BaseHTTPRequestHandler):
 
         if path in ("/", "/index.html"):
             try:
-                html = HTML_FILE.read_text(encoding="utf-8")
+                html = CFG["page"].read_text(encoding="utf-8")
             except Exception as e:
-                html = f"<h1>找不到 mock_watch.html</h1><p>{e}</p>"
+                html = f"<h1>找不到页面文件</h1><p>{e}</p>"
             self._send(200, html, "text/html; charset=utf-8")
 
         elif path == "/api/status":
@@ -412,7 +416,21 @@ def main():
     ap.add_argument("--peer", action="append", default=[], help="静态对端 ip:port，可重复")
     ap.add_argument("--no-udp", action="store_true", help="不启 UDP 发现应答")
     ap.add_argument("--dir", default=None, help="收件保存目录")
+    ap.add_argument("--page", default=None,
+                    help="要 serve 的网页文件路径；默认 mock_watch.html。"
+                         "传 'real' 则 serve App 内置的真实传歌网页 lan_upload.html")
     args = ap.parse_args()
+
+    page = HTML_FILE
+    if args.page:
+        if args.page.lower() == "real":
+            page = REAL_UPLOAD_PAGE
+        else:
+            page = Path(args.page).resolve()
+        if not page.exists():
+            print(f"[错误] 页面文件不存在: {page}")
+            sys.exit(1)
+    CFG["page"] = page
 
     CFG["name"] = args.name
     CFG["port"] = args.port
@@ -428,6 +446,7 @@ def main():
 
     CFG["save_dir"].mkdir(parents=True, exist_ok=True)
     log(f"HTTP 服务 http://0.0.0.0:{args.port}/  收件目录 {CFG['save_dir']}")
+    log(f"页面: {CFG['page']}")
     if CFG["peers"]:
         log("静态对端: " + ", ".join(f"{ip}:{p}" for ip, p in CFG["peers"]))
 

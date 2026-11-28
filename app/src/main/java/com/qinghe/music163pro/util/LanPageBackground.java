@@ -18,6 +18,8 @@ public final class LanPageBackground {
     private static final String PREFS = "lan_page_settings";
     private static final String KEY_BLUR = "lan_page_blur";
     private static final String FILE_NAME = "lan_page_bg.jpg";
+    /** 网页全屏背景的长边上限（2026-11-29 由 1600 提升到 2K=2560px）。 */
+    private static final int MAX_DIM = 2560;
     private static volatile Bitmap sCache;
 
     private LanPageBackground() {
@@ -44,7 +46,7 @@ public final class LanPageBackground {
         sCache = null;   // 模糊档位变了，缓存失效
     }
 
-    /** 保存图片（长边上限 1600px：网页全屏背景用，720 太小了，模糊=无时会糊）。 */
+    /** 保存图片（长边上限 {@link #MAX_DIM}=2560px / 2K：网页全屏背景用，更高分辨率在手表小屏上更清晰）。 */
     public static void save(Context context, android.net.Uri uri) {
         if (context == null || uri == null) return;
         try {
@@ -52,7 +54,7 @@ public final class LanPageBackground {
                     context.getContentResolver().openInputStream(uri));
             if (raw == null) return;
             int w = raw.getWidth(), h = raw.getHeight();
-            int target = 1600;
+            int target = MAX_DIM;
             Bitmap scaled = w > target
                     ? Bitmap.createScaledBitmap(raw, target, h * target / w, true)
                     : raw;
@@ -90,13 +92,15 @@ public final class LanPageBackground {
     /**
      * 高斯观感模糊 = 两轮 box blur（滑动窗口均值，纯 Java 无依赖）。
      * 需求 2026-11-21：降采样放大会出「方块感」，换成真正的模糊算法。
-     * 半径按档位：弱 3 / 中 6 / 强 12；先缩到 ≤720px 再模糊（控制耗时）。
+     * 半径按档位：弱 3 / 中 6 / 强 12；模糊前只缩到 {@link #MAX_DIM}（2K），
+     * 保证开模糊时网页拿到的仍是 2K 分辨率（2026-11-29 由 1400 同步提升）。
      */
     static Bitmap blur(Bitmap raw, int level) {
         if (raw == null || level <= 0) return raw;
         int radius = level == 1 ? 3 : level == 2 ? 6 : 12;
-        // 模糊前只做适度缩放：之前缩到 720 会让全屏背景明显发糊（需求方 2026-11-21 反馈）
-        int maxDim = 1400;
+        // 之前缩到 720/1400 会让全屏背景明显发糊（需求方 2026-11-21 反馈）；
+        // 现在与保存上限保持一致（2K），低频操作 + load 有缓存，耗时可接受。
+        int maxDim = MAX_DIM;
         Bitmap src = raw;
         if (raw.getWidth() > maxDim) {
             int h = Math.max(1, raw.getHeight() * maxDim / raw.getWidth());
