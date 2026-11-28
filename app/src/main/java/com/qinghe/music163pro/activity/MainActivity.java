@@ -5817,12 +5817,24 @@ public class MainActivity extends AppCompatActivity implements MusicPlayerManage
         panel.setOrientation(LinearLayout.VERTICAL);
         panel.setPadding(dp(14), dp(10), dp(14), dp(10));
         panel.setBackground(com.qinghe.music163pro.util.UiKit.roundedFill(this, 0xF2202024));
+
+        // 2026-11-29：面板内容（标题+提示+A/B 两行+两个按钮）在小屏手表上会超出屏幕，
+        // 底部「停止并清除」被裁掉 = 用户说的「不能手动清除」。包一层可滚动容器并限高，
+        // 保证所有按钮都能滑到、点到。
+        android.widget.ScrollView scrollWrap = new android.widget.ScrollView(this);
+        scrollWrap.setFillViewport(false);
+        scrollWrap.addView(panel, new android.widget.ScrollView.LayoutParams(
+                android.widget.ScrollView.LayoutParams.MATCH_PARENT,
+                android.widget.ScrollView.LayoutParams.WRAP_CONTENT));
         FrameLayout.LayoutParams panelParams = new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT);
         panelParams.gravity = Gravity.CENTER;
         panelParams.leftMargin = dp(22);
         panelParams.rightMargin = dp(22);
-        panel.setLayoutParams(panelParams);
+        // 最大高度 = 屏幕高度的 88%，超出即内部滚动，绝不让按钮顶出屏幕
+        int maxH = (int) (getResources().getDisplayMetrics().heightPixels * 0.88f);
+        panelParams.height = Math.min(maxH, ViewGroup.LayoutParams.WRAP_CONTENT);
+        scrollWrap.setLayoutParams(panelParams);
 
         // 关闭动作：只摘掉 A/B 自己（用独立字段 abOverlay 跟踪），绝不碰 overlayContainer。
         // 「更多功能」菜单由它自己的 X / dismissOverlay() 关闭，两者互不干扰 ——
@@ -5833,6 +5845,7 @@ public class MainActivity extends AppCompatActivity implements MusicPlayerManage
             }
             if (abOverlay == overlay) {
                 abOverlay = null;
+                abRefreshInfo = null;
             }
         };
 
@@ -5864,27 +5877,21 @@ public class MainActivity extends AppCompatActivity implements MusicPlayerManage
         titleBar.addView(btnClose);
         panel.addView(titleBar);
 
-        TextView durHint = new TextView(this);
-        durHint.setText("整曲 " + clockOf(duration));
-        durHint.setTextColor(0xFF8A8A8A);
-        durHint.setTextSize(10);
-        durHint.setGravity(Gravity.CENTER);
-        durHint.setPadding(0, 0, 0, dp(6));
-        panel.addView(durHint);
-
+        // 一行状态：整曲时长 + A/B + 是否循环（合并原来 2 个 TextView，省一行高度）
         final TextView info = new TextView(this);
         info.setTextColor(0xFFB3B3B3);
-        info.setTextSize(11);
+        info.setTextSize(10.5f);
         info.setGravity(Gravity.CENTER);
-        info.setPadding(0, 0, 0, dp(8));
+        info.setPadding(0, 0, 0, dp(6));
         panel.addView(info);
 
         final Runnable refreshInfo = () -> {
             String a = abStartMs < 0 ? "—" : clockOf(abStartMs);
             String b = abEndMs < 0 ? "—" : clockOf(abEndMs);
-            info.setText("A：" + a + "    B：" + b
-                    + (abActive ? "\n正在循环 A→B" : "\n设好 A/B 后点「开始循环」"));
+            String state = abActive ? "· 循环中" : "";
+            info.setText("整曲 " + clockOf(duration) + "   A " + a + " · B " + b + " " + state);
         };
+        abRefreshInfo = refreshInfo;   // 登记给 resetAbOnSongChange 刷新用
         refreshInfo.run();
 
         panel.addView(abTimeRow("A", duration, value -> {
@@ -5899,7 +5906,12 @@ public class MainActivity extends AppCompatActivity implements MusicPlayerManage
             refreshInfo.run();
         }));
 
-        panel.addView(abButton("开始循环", () -> {
+        // 两个按钮并排一行（原来各占一整行，小屏上把下面挤出屏幕）
+        LinearLayout btnRow = new LinearLayout(this);
+        btnRow.setOrientation(LinearLayout.HORIZONTAL);
+        btnRow.setPadding(0, dp(4), 0, 0);
+
+        TextView btnStart = abButton("开始循环", () -> {
             if (abStartMs < 0 || abEndMs <= abStartMs) {
                 com.qinghe.music163pro.util.UiKit.toast(this, "B 点要大于 A 点");
                 return;
@@ -5907,23 +5919,33 @@ public class MainActivity extends AppCompatActivity implements MusicPlayerManage
             startAbLoop();
             refreshInfo.run();
             com.qinghe.music163pro.util.UiKit.toast(this, "A/B 循环已开启");
-        }));
-        panel.addView(abButton("停止并清除", () -> {
+        });
+        LinearLayout.LayoutParams startLp = new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        startLp.rightMargin = dp(6);
+        btnStart.setLayoutParams(startLp);
+        btnRow.addView(btnStart);
+
+        TextView btnClear = abButton("停止并清除", () -> {
             stopAbLoop();
             abStartMs = -1;
             abEndMs = -1;
-            etAbA.setText("");
-            etAbB.setText("");
+            if (etAbA != null) etAbA.setText("");
+            if (etAbB != null) etAbB.setText("");
             refreshInfo.run();
             com.qinghe.music163pro.util.UiKit.toast(this, "已停止 A/B 播放");
-        }));
+        });
+        btnClear.setLayoutParams(new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        btnRow.addView(btnClear);
+        panel.addView(btnRow);
 
         // 点卡片外空白处关闭
         overlay.setOnClickListener(v -> closeSelf.run());
         panel.setClickable(true);
         panel.setOnClickListener(v -> { /* 挡住冒泡，点卡片内不关 */ });
 
-        overlay.addView(panel);
+        overlay.addView(scrollWrap);
         rootView.addView(overlay);
         abOverlay = overlay;
     }
@@ -6088,6 +6110,35 @@ public class MainActivity extends AppCompatActivity implements MusicPlayerManage
         }
         abLoopRunnable = null;
     }
+
+    /**
+     * 切歌时把 A/B 彻底复位（2026-11-29）。
+     * AB 点不随歌曲保存，换歌即无效：停循环、清 A/B、清输入框、刷新面板提示。
+     * 只在确实设过 A/B 时才做事，避免每首歌都无谓刷新。
+     */
+    private void resetAbOnSongChange() {
+        boolean hadAb = abActive || abStartMs >= 0 || abEndMs >= 0;
+        if (abHandler != null) {
+            abHandler.removeCallbacksAndMessages(null);
+            abHandler = null;
+        }
+        abLoopRunnable = null;
+        abActive = false;
+        abStartMs = -1;
+        abEndMs = -1;
+        if (etAbA != null) etAbA.setText("");
+        if (etAbB != null) etAbB.setText("");
+        if (hadAb) {
+            com.qinghe.music163pro.util.UiKit.toast(this, "已切歌，A/B 循环自动清除");
+            // 若 A/B 面板正开着，就地刷新成「未设置」状态
+            if (abOverlay != null && abRefreshInfo != null) {
+                abRefreshInfo.run();
+            }
+        }
+    }
+
+    /** A/B 面板的信息刷新回调（面板构造时登记，切歌时用来就地刷新）。 */
+    private Runnable abRefreshInfo;
 
     private void onFuncSleepTimer() {
         dismissOverlay();
@@ -6512,6 +6563,9 @@ public class MainActivity extends AppCompatActivity implements MusicPlayerManage
 
     @Override
     public void onSongChanged(Song song) {
+        // 2026-11-29：切歌时必须清掉 A/B 循环。之前 A/B 点是「上一首」的时间点，
+        // 切歌后循环仍在按旧时间点跳，新歌一播就被拽回去，且面板里看不出残留。
+        resetAbOnSongChange();
         tvSongName.setText(com.qinghe.music163pro.util.SongDisplay.mainTitle(this, song));
         tvArtist.setText(song.getArtist());
         // B 站曲目开播也记一次历史：从收藏 / 历史 直接点播时不经过 BilibiliPlaylistActivity，

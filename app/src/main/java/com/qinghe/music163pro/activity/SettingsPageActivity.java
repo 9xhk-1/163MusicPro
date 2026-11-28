@@ -456,6 +456,30 @@ public class SettingsPageActivity extends BaseWatchActivity {
                 startActivity(new Intent(this, EditMoreActivity.class)));
         addRow("其它工具", "导出音乐 / 小天才模块", () ->
                 startActivity(new Intent(this, SettingsActivity.class)));
+
+        // 2026-11-29：更新方式从「关于」移到这里（它是常用设置，不该埋在关于里），
+        // 且不再弹三个大按钮的浮层（小屏上过于挤压）——改成点一次行就切到下一个选项。
+        addSection("更新");
+        updatePolicyRow = addRowWithSub("更新方式", updatePolicyLabel(), this::cycleUpdatePolicy);
+    }
+
+    /** 点一次循环切换：自动安装 → 仅提示 → 手动 → 自动安装，不弹层。 */
+    private void cycleUpdatePolicy() {
+        final String[] values = {
+                MainActivity.UPDATE_POLICY_AUTO,
+                MainActivity.UPDATE_POLICY_NOTIFY,
+                MainActivity.UPDATE_POLICY_MANUAL
+        };
+        final String[] labels = {"自动安装 · 发现新版自动下载安装",
+                "仅提示 · 不自动下载安装", "手动 · 仅在本页点检测时检查"};
+        String cur = prefs.getString(PREF_UPDATE_POLICY, MainActivity.UPDATE_POLICY_NOTIFY);
+        int idx = indexOf(values, cur);
+        int next = (idx + 1) % values.length;
+        prefs.edit().putString(PREF_UPDATE_POLICY, values[next]).apply();
+        if (updatePolicyRow != null) {
+            updatePolicyRow.setText(updatePolicyLabel());
+        }
+        com.qinghe.music163pro.util.UiKit.toast(this, "更新方式：" + labels[next]);
     }
 
     /** 清理缓存行的小字控件（要在统计完成后原地改字）。 */
@@ -536,10 +560,7 @@ public class SettingsPageActivity extends BaseWatchActivity {
         addSection("应用");
         addRow("检测更新", "检查是否有新版本", () ->
                 startActivity(new Intent(this, UpdateActivity.class)));
-        // 2026-11-28：更新方式三选一（自动安装 / 仅提示 / 手动），默认「仅提示」。
-        TextView tvUpdatePolicy = addRowWithSub("更新方式", updatePolicyLabel(), () ->
-                showUpdatePolicyPicker());
-        updatePolicyRow = tvUpdatePolicy;
+        // 2026-11-29：「更新方式」已移到「数据与工具」页，这里是关于页不再重复。
         addRow("帮助", "使用说明", () ->
                 startActivity(new Intent(this, HelpActivity.class)));
         addRow("关于", "版本信息与作者", () ->
@@ -558,32 +579,6 @@ public class SettingsPageActivity extends BaseWatchActivity {
             return "手动 · 仅在本页点检测时检查";
         }
         return "仅提示 · 不自动下载安装";
-    }
-
-    /** 弹三选一：自动安装 / 仅提示 / 手动。 */
-    private void showUpdatePolicyPicker() {
-        final String[] values = {
-                MainActivity.UPDATE_POLICY_AUTO,
-                MainActivity.UPDATE_POLICY_NOTIFY,
-                MainActivity.UPDATE_POLICY_MANUAL
-        };
-        final String[] labels = {"自动安装", "仅提示（默认）", "手动"};
-        final String current = prefs.getString(PREF_UPDATE_POLICY,
-                MainActivity.UPDATE_POLICY_NOTIFY);
-        Runnable[] actions = new Runnable[values.length];
-        for (int i = 0; i < values.length; i++) {
-            final String v = values[i];
-            actions[i] = () -> {
-                prefs.edit().putString(PREF_UPDATE_POLICY, v).apply();
-                if (updatePolicyRow != null) {
-                    updatePolicyRow.setText(updatePolicyLabel());
-                }
-                com.qinghe.music163pro.util.UiKit.toast(this,
-                        "更新方式：" + labels[indexOf(values, v)]);
-            };
-        }
-        com.qinghe.music163pro.util.WatchPopup.actions(this, "更新方式",
-                "当前：" + updatePolicyLabel(), labels, actions);
     }
 
     private static int indexOf(String[] arr, String v) {
