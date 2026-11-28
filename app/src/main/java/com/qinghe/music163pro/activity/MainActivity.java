@@ -1471,6 +1471,11 @@ public class MainActivity extends AppCompatActivity implements MusicPlayerManage
                 v -> copyBilibiliVideoLink(song)));
         contentLayout.addView(row4);
 
+        // 2026-11-28：B 站菜单之前漏了这一步 —— row2 塞了 3 个按钮（定时/A-B/播放模式），
+        // weight=1 平分后每个只有 1/3 宽，文字折成两行。统一走 rebalanceOverlayRows，
+        // 和普通功能菜单一样按每行 2 个重排（与普通菜单保持一致）。
+        rebalanceOverlayRows(contentLayout);
+
         scrollView.addView(contentLayout);
         overlayContainer.addView(scrollView);
         rootView.addView(overlayContainer);
