@@ -31,7 +31,7 @@
             android:singleLine="true"
             android:text="@string/hidden_tracks_title"
             android:textColor="@color/text_primary"
-            android:textSize="@dimen/watch_text_title"
+            android:textSize="@dimen/watch_title_text_size"
             android:textStyle="bold" />
 
         <!-- 说明：左划移除；文件不会被删掉 -->

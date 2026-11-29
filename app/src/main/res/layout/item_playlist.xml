@@ -7,17 +7,20 @@
     android:background="@drawable/bg_card_row"
     android:layout_marginStart="6dp"
     android:layout_marginEnd="6dp"
-    android:layout_marginTop="3dp"
-    android:layout_marginBottom="3dp"
+    android:layout_marginTop="2dp"
+    android:layout_marginBottom="2dp"
     android:paddingStart="8dp"
     android:paddingEnd="8dp"
-    android:paddingTop="6dp"
-    android:paddingBottom="6dp">
+    android:paddingTop="3dp"
+    android:paddingBottom="3dp">
 
+    <!-- 2026-11-29 设计一致性：封面/内边距/行距对齐歌曲行（item_song），
+         原来 40dp 封面 + 6dp 内边距让歌单卡片比歌曲卡片「胖一圈」，
+         在深色底上浮成三块孤立灰疙瘩，列表不再是一个连续体。 -->
     <ImageView
         android:id="@+id/iv_cover"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
         android:layout_marginEnd="8dp"
         android:scaleType="centerCrop"
         android:background="@drawable/bg_cover_rounded" 
@@ -38,7 +41,7 @@
                 android:marqueeRepeatLimit="marquee_forever"
             android:singleLine="true"
             android:textColor="@color/text_primary"
-            android:textSize="13sp" />
+            android:textSize="@dimen/watch_text_body" />
 
         <TextView
             android:id="@+id/tv_playlist_info"
@@ -47,6 +50,6 @@
             android:ellipsize="end"
             android:singleLine="true"
             android:textColor="@color/text_secondary"
-            android:textSize="11sp" />
+            android:textSize="@dimen/watch_text_caption" />
     </LinearLayout>
 </LinearLayout>

@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 列表项封面缩略图底：圆角与卡片同风格，配合 android:clipToOutline 把封面图一起裁圆。 -->
+<!-- 列表项封面缩略图底：圆角**与列表卡片同一令牌**（m3_corner_s），
+     配合 android:clipToOutline 把封面图一起裁圆。
+     2026-11-29 设计一致性：原来写死 10dp，而卡片是 m3_corner_s(12dp)，
+     两套半径不同源 —— 统一后封面与卡片才是同一套圆角语言。 -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
-    <solid android:color="#FF252525" />
-    <corners android:radius="10dp" />
+    <solid android:color="#FF1A1B20" />
+    <corners android:radius="@dimen/m3_corner_s" />
 </shape>

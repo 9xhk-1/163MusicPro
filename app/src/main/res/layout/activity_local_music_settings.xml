@@ -32,7 +32,7 @@
             android:singleLine="true"
             android:text="@string/settings_local_music"
             android:textColor="@color/text_primary"
-            android:textSize="@dimen/watch_text_title"
+            android:textSize="@dimen/watch_title_text_size"
             android:textStyle="bold" />
     </LinearLayout>
 

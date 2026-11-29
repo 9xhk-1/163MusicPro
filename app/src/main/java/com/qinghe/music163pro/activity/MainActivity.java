@@ -3248,7 +3248,7 @@ public class MainActivity extends AppCompatActivity implements MusicPlayerManage
             tvLyricsTitle.setText(com.qinghe.music163pro.util.SongDisplay.mainTitle(this, song));
         }
         if (tvLyricsSongLabel != null) {
-            tvLyricsSongLabel.setText(com.qinghe.music163pro.util.SongDisplay.mainTitle(this, song) + " - " + song.getArtist());
+            tvLyricsSongLabel.setText(com.qinghe.music163pro.util.SongDisplay.titleWithArtist(this, song));
         }
         String key = songKeyOf(song);
         if (!key.equals(loadedLyricsSongKey)) {
@@ -6616,7 +6616,7 @@ public class MainActivity extends AppCompatActivity implements MusicPlayerManage
             currentHighlightIndex = -1;
             // Update song name label
             if (tvLyricsSongLabel != null) {
-                tvLyricsSongLabel.setText(com.qinghe.music163pro.util.SongDisplay.mainTitle(this, song) + " - " + song.getArtist());
+                tvLyricsSongLabel.setText(com.qinghe.music163pro.util.SongDisplay.titleWithArtist(this, song));
             }
             // Hide translation button until we know if new song has translation
             if (btnTranslationToggle != null) {

@@ -7,6 +7,7 @@
     · 「其他需要展示的内容」放到标题栏外的独立行（参考图 多Tab实例_1.bmp）。
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/bg_dark"
@@ -36,7 +37,7 @@
             android:focusable="true"
             android:padding="8dp"
             android:src="@drawable/ic_menu"
-            android:tint="?attr/colorPrimary" />
+            app:tint="@color/text_secondary" />
 
         <TextView
             android:id="@+id/tv_favorites_title"
@@ -51,7 +52,7 @@
             android:singleLine="true"
             android:text="@string/favorites"
             android:textColor="@color/text_primary"
-            android:textSize="@dimen/watch_text_title"
+            android:textSize="@dimen/watch_title_text_size"
             android:textStyle="bold" />
     </RelativeLayout>
 
@@ -61,7 +62,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:ellipsize="end"
-        android:paddingStart="10dp"
+        android:paddingStart="14dp"
         android:paddingTop="2dp"
         android:paddingEnd="10dp"
         android:paddingBottom="2dp"

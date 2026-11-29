@@ -20,7 +20,7 @@
             android:gravity="center"
             android:text="上传到音乐云盘"
             android:textColor="@color/text_primary"
-            android:textSize="@dimen/watch_text_title"
+            android:textSize="@dimen/watch_title_text_size"
             android:textStyle="bold" />
 
         <TextView

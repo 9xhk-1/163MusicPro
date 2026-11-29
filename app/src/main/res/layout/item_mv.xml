@@ -7,13 +7,13 @@
     android:background="@drawable/bg_card_row"
     android:paddingStart="8dp"
     android:paddingEnd="8dp"
-    android:paddingTop="6dp"
-    android:paddingBottom="6dp">
+    android:paddingTop="3dp"
+    android:paddingBottom="3dp">
 
     <ImageView
         android:id="@+id/iv_cover"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
         android:layout_marginEnd="8dp"
         android:scaleType="centerCrop"
         android:background="@drawable/bg_cover_rounded" 
@@ -34,7 +34,7 @@
                 android:marqueeRepeatLimit="marquee_forever"
             android:singleLine="true"
             android:textColor="@color/text_primary"
-            android:textSize="13sp" />
+            android:textSize="@dimen/watch_text_body" />
 
         <TextView
             android:id="@+id/tv_mv_info"
@@ -43,6 +43,6 @@
             android:ellipsize="end"
             android:singleLine="true"
             android:textColor="@color/text_secondary"
-            android:textSize="11sp" />
+            android:textSize="@dimen/watch_text_caption" />
     </LinearLayout>
 </LinearLayout>

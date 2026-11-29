@@ -27,7 +27,7 @@
             android:singleLine="true"
             android:text="@string/scan_dirs_title"
             android:textColor="@color/text_primary"
-            android:textSize="@dimen/watch_text_title"
+            android:textSize="@dimen/watch_title_text_size"
             android:textStyle="bold" />
 
         <TextView

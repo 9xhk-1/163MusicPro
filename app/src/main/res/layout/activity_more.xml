@@ -13,7 +13,7 @@
             android:layout_height="wrap_content"
             android:text="@string/more"
             android:textColor="@color/text_primary"
-            android:textSize="@dimen/watch_text_title"
+            android:textSize="@dimen/watch_title_text_size"
             android:textStyle="bold"
             android:letterSpacing="0.1"
             android:gravity="center"

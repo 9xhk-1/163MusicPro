@@ -6,9 +6,9 @@
     android:gravity="center_vertical"
     android:orientation="horizontal"
     android:paddingStart="12dp"
-    android:paddingTop="8dp"
+    android:paddingTop="3dp"
     android:paddingEnd="12dp"
-    android:paddingBottom="8dp">
+    android:paddingBottom="3dp">
 
     <ImageView
         android:id="@+id/iv_cloud_icon"
@@ -32,7 +32,7 @@
                 android:marqueeRepeatLimit="marquee_forever"
             android:singleLine="true"
             android:textColor="@color/text_primary"
-            android:textSize="13sp" />
+            android:textSize="@dimen/watch_text_body" />
 
         <TextView
             android:id="@+id/tv_cloud_detail"
@@ -41,7 +41,7 @@
             android:ellipsize="end"
             android:singleLine="true"
             android:textColor="@color/text_secondary"
-            android:textSize="11sp" />
+            android:textSize="@dimen/watch_text_caption" />
     </LinearLayout>
 
 </LinearLayout>

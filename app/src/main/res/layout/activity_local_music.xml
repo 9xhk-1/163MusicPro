@@ -9,6 +9,7 @@
   标题栏的竖直占位由 WatchBackButton.applySingleRowTitleBarInset() 统一处理，标签行高度另行补足。
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/bg_dark"
@@ -40,7 +41,7 @@
                 android:focusable="true"
                 android:padding="8dp"
                 android:src="@drawable/ic_menu"
-                android:tint="?attr/colorPrimary" />
+                app:tint="@color/text_secondary" />
 
             <TextView
                 android:id="@+id/tv_local_music_title"

@@ -80,4 +80,15 @@ public final class SongDisplay {
         return url != null && !url.isEmpty()
                 && !url.startsWith("http://") && !url.startsWith("https://");
     }
+
+    /**
+     * 「歌名 - 歌手」，歌手为空时不留悬空的「 - 」（2026-11-29）。
+     * 本地文件 ID3 缺失时 getArtist() 返回空串，拼出来会是 "歌名 - " 这种残缺文本。
+     */
+    public static String titleWithArtist(Context context, Song song) {
+        String title = mainTitle(context, song);
+        if (song == null) return title;
+        String artist = song.getArtist();
+        return artist.isEmpty() ? title : title + " - " + artist;
+    }
 }

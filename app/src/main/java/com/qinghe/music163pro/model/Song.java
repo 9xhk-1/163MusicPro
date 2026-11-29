@@ -70,8 +70,28 @@ public class Song implements Serializable {
         return name + "（" + transName + "）";
     }
 
-    public String getArtist() { return artist; }
+    /**
+     * 歌手名。本地文件 ID3 标签缺失时，解析器会留 {@code <unknown>} 这类原始占位符，
+     * 直接显示会在列表里露出「&lt;unknown&gt;」这种代码感文本（2026-11-29 设计一致性）。
+     * 这里统一清洗成空串，由各列表决定是否显示「未知」。
+     */
+    public String getArtist() {
+        return sanitize(artist);
+    }
     public void setArtist(String artist) { this.artist = artist; }
+
+    /** 去掉 &lt;unknown&gt; / unknown / 空 等占位值，返回空串。 */
+    public static String sanitize(String raw) {
+        if (raw == null) return "";
+        String t = raw.trim();
+        if (t.isEmpty()) return "";
+        String low = t.toLowerCase(java.util.Locale.ROOT);
+        if (low.equals("<unknown>") || low.equals("unknown")
+                || low.equals("未知") || low.equals("<unknown artist>")) {
+            return "";
+        }
+        return t;
+    }
 
     public String getAlbum() { return album; }
     public void setAlbum(String album) { this.album = album; }

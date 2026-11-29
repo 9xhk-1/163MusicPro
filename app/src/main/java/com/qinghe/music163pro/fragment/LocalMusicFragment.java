@@ -179,7 +179,9 @@ public class LocalMusicFragment extends Fragment {
                         }
                     }
                     if (tvArtist != null) {
-                        String artist = song.getArtist() == null ? "" : song.getArtist();
+                        // getArtist() 已清洗 <unknown> 等占位符；为空时给中性占位，不留空行
+                        String artist = song.getArtist();
+                        if (artist.isEmpty()) artist = "未知歌手";
                         if (!artist.contentEquals(tvArtist.getText())) {
                             tvArtist.setText(artist);
                         }

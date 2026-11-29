@@ -6,8 +6,8 @@
     android:background="@drawable/bg_card_row"
     android:paddingStart="12dp"
     android:paddingEnd="12dp"
-    android:paddingTop="8dp"
-    android:paddingBottom="8dp">
+    android:paddingTop="3dp"
+    android:paddingBottom="3dp">
 
     <TextView
         android:id="@+id/tv_help_question"
@@ -16,7 +16,7 @@
         android:maxLines="2"
         android:ellipsize="end"
         android:textColor="@color/text_primary"
-        android:textSize="13sp" />
+        android:textSize="@dimen/watch_text_body" />
 
     <TextView
         android:id="@+id/tv_help_hint"
@@ -24,6 +24,6 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="2dp"
         android:textColor="@color/text_secondary"
-        android:textSize="11sp" />
+        android:textSize="@dimen/watch_text_caption" />
 
 </LinearLayout>
