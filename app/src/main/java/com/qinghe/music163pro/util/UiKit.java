@@ -469,6 +469,39 @@ public final class UiKit {
         return Math.round(v * c.getResources().getDisplayMetrics().density);
     }
 
+    // ==================== 圆屏安全边距（对齐 headless M3E Dp）====================
+
+    /** 是否圆屏（API 23+ 的 Configuration.isScreenRound）。 */
+    public static boolean isRound(Context c) {
+        return c != null && c.getResources().getConfiguration().isScreenRound();
+    }
+
+    /** 屏幕宽度（dp），用于按屏宽分档。 */
+    public static int screenWidthDp(Context c) {
+        android.util.DisplayMetrics dm = c.getResources().getDisplayMetrics();
+        return Math.round(dm.widthPixels / (dm.density <= 0f ? 1f : dm.density));
+    }
+
+    /**
+     * 页面左右安全边距（对齐 headless Dp.gutter）：
+     * 圆屏 20/22/26dp（按 ≤240 / ≤320 / 更宽），方屏 12/14/16dp。
+     */
+    public static int gutter(Context c) {
+        int w = screenWidthDp(c);
+        if (isRound(c)) return dp(c, w <= 240 ? 20 : (w <= 320 ? 22 : 26));
+        return dp(c, w <= 240 ? 12 : (w <= 360 ? 14 : 16));
+    }
+
+    /**
+     * 内接正方形安全边距（对齐 headless Dp.safeSquare）：圆屏 0.1465×屏宽（225dp≈33dp），
+     * 用在从顶排到底的块（宫格 / 长列表）。方屏等同 gutter。
+     */
+    public static int safeSquare(Context c) {
+        int w = screenWidthDp(c);
+        if (!isRound(c)) return gutter(c);
+        return Math.max(gutter(c), Math.round(w * 0.1465f));
+    }
+
     // ==================== 页内二级标签 ====================
 
     /**
