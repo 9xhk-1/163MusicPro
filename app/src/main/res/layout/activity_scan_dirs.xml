@@ -26,7 +26,7 @@
             android:maxLines="1"
             android:singleLine="true"
             android:text="@string/scan_dirs_title"
-            android:textColor="@color/text_primary"
+            android:textColor="?attr/colorOnSurface"
             android:textSize="@dimen/watch_title_text_size"
             android:textStyle="bold" />
 
@@ -36,7 +36,7 @@
             android:ellipsize="end"
             android:singleLine="true"
             android:text="@string/scan_dirs_hint"
-            android:textColor="@color/text_secondary"
+            android:textColor="?attr/colorOnSurfaceVariant"
             android:textSize="@dimen/watch_text_caption" />
     </LinearLayout>
 
@@ -63,7 +63,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
             android:text="@string/scan_dirs_add"
-            android:textColor="@color/text_primary"
+            android:textColor="?attr/colorOnSurface"
             android:textSize="@dimen/watch_text_body"
             android:singleLine="true"
             android:ellipsize="end" />
@@ -74,7 +74,7 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:divider="@color/divider"
+        android:divider="?attr/colorOutlineVariant"
         android:dividerHeight="0.5dp" />
 
     <TextView
@@ -84,7 +84,7 @@
         android:layout_weight="1"
         android:gravity="center"
         android:text="@string/scan_dirs_empty"
-        android:textColor="@color/text_secondary"
+        android:textColor="?attr/colorOnSurfaceVariant"
         android:textSize="@dimen/watch_text_sub"
         android:visibility="gone" />
 </LinearLayout>

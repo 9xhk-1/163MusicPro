@@ -72,7 +72,7 @@ public class LanSendActivity extends BaseWatchActivity {
 
         TextView title = new TextView(this);
         title.setText("发送文件");
-        title.setTextColor(getResources().getColor(R.color.text_primary));
+        title.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurface(this));
         title.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,
                 getResources().getDimensionPixelSize(R.dimen.watch_title_text_size));
         title.setGravity(Gravity.CENTER);
@@ -90,7 +90,7 @@ public class LanSendActivity extends BaseWatchActivity {
         rowFiles.setOnClickListener(v -> pickFiles());
 
         tvProgress = new TextView(this);
-        tvProgress.setTextColor(getResources().getColor(R.color.text_secondary));
+        tvProgress.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurfaceVariant(this));
         tvProgress.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 10);
         tvProgress.setPadding(dpToPx(10), dpToPx(8), dpToPx(10), dpToPx(4));
         tvProgress.setText("先选目标设备，再选文件");
@@ -136,13 +136,13 @@ public class LanSendActivity extends BaseWatchActivity {
 
         TextView t = new TextView(this);
         t.setText(title);
-        t.setTextColor(getResources().getColor(R.color.text_primary));
+        t.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurface(this));
         t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 13);
         row.addView(t);
 
         TextView subView = new TextView(this);
         subView.setText(sub);
-        subView.setTextColor(getResources().getColor(R.color.text_secondary));
+        subView.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurfaceVariant(this));
         subView.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 10);
         subView.setPadding(0, dpToPx(2), 0, 0);
         row.addView(subView);

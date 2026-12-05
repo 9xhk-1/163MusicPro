@@ -55,7 +55,7 @@ public class BilibiliCloudFavoriteVideosActivity extends BaseWatchActivity {
         tvStatus = new TextView(this);
         tvStatus.setLayoutParams(new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        tvStatus.setTextColor(getResources().getColor(R.color.text_secondary));
+        tvStatus.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurfaceVariant(this));
         tvStatus.setTextSize(11);
         tvStatus.setPadding(0, 0, 0, px(8));
         root.addView(tvStatus);
@@ -63,7 +63,7 @@ public class BilibiliCloudFavoriteVideosActivity extends BaseWatchActivity {
         tvEmpty = new TextView(this);
         tvEmpty.setLayoutParams(new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        tvEmpty.setTextColor(getResources().getColor(R.color.text_secondary));
+        tvEmpty.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurfaceVariant(this));
         tvEmpty.setTextSize(12);
         tvEmpty.setGravity(Gravity.CENTER);
         tvEmpty.setPadding(0, px(24), 0, 0);
@@ -130,7 +130,7 @@ public class BilibiliCloudFavoriteVideosActivity extends BaseWatchActivity {
         item.setLayoutParams(params);
         item.setOrientation(LinearLayout.VERTICAL);
         item.setPadding(px(12), px(10), px(12), px(10));
-        item.setBackground(com.qinghe.music163pro.util.UiKit.roundedFill(item.getContext(), getResources().getColor(R.color.surface_elevated)));
+        item.setBackground(com.qinghe.music163pro.util.UiKit.roundedFill(item.getContext(), com.qinghe.music163pro.util.ThemeManager.surfaceContainerHigh(this)));
         item.setClickable(true);
         item.setFocusable(true);
         item.setOnClickListener(v -> {
@@ -143,7 +143,7 @@ public class BilibiliCloudFavoriteVideosActivity extends BaseWatchActivity {
 
         TextView title = new TextView(this);
         title.setText(video.title);
-        title.setTextColor(getResources().getColor(R.color.text_primary));
+        title.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurface(this));
         title.setTextSize(13);
         title.setSingleLine(true);
         title.setEllipsize(TextUtils.TruncateAt.END);
@@ -151,7 +151,7 @@ public class BilibiliCloudFavoriteVideosActivity extends BaseWatchActivity {
 
         TextView sub = new TextView(this);
         sub.setText(video.bvid + " · " + video.ownerName + " · " + formatDuration(video.duration));
-        sub.setTextColor(getResources().getColor(R.color.text_secondary));
+        sub.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurfaceVariant(this));
         sub.setTextSize(11);
         sub.setSingleLine(true);
         sub.setEllipsize(TextUtils.TruncateAt.END);
@@ -171,7 +171,7 @@ public class BilibiliCloudFavoriteVideosActivity extends BaseWatchActivity {
         back.setLayoutParams(new LinearLayout.LayoutParams(px(30), px(30)));
         back.setPadding(px(5), px(5), px(5), px(5));
         back.setImageResource(R.drawable.ic_arrow_back);
-        back.setColorFilter(getResources().getColor(R.color.text_primary));
+        back.setColorFilter(com.qinghe.music163pro.util.ThemeManager.onSurface(this));
         back.setOnClickListener(v -> finish());
         bar.addView(back);
 
@@ -181,7 +181,7 @@ public class BilibiliCloudFavoriteVideosActivity extends BaseWatchActivity {
         title.setLayoutParams(titleParams);
         title.setGravity(Gravity.CENTER);
         title.setText(TextUtils.isEmpty(folderTitle) ? "收藏夹视频" : folderTitle);
-        title.setTextColor(getResources().getColor(R.color.text_primary));
+        title.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurface(this));
         title.setTextSize(16);
         title.setTypeface(null, android.graphics.Typeface.BOLD);
         title.setSingleLine(true);

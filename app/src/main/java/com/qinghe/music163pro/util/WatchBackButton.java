@@ -592,7 +592,7 @@ public final class WatchBackButton {
         ImageView button = new ImageView(activity);
         button.setTag(VIEW_TAG);
         button.setImageResource(R.drawable.ic_arrow_back);
-        button.setColorFilter(activity.getResources().getColor(R.color.text_primary));
+        button.setColorFilter(com.qinghe.music163pro.util.ThemeManager.onSurface(activity));
         button.setBackgroundResource(R.drawable.bg_back_button_ripple);
         button.setContentDescription(activity.getString(R.string.back));
         button.setPadding(padding, padding, padding, padding);

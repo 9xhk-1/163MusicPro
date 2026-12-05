@@ -70,7 +70,7 @@
                 android:marqueeRepeatLimit="marquee_forever"
                 android:singleLine="true"
                 android:text="@string/no_song"
-                android:textColor="@color/text_primary"
+                android:textColor="?attr/colorOnSurface"
                 android:textSize="@dimen/watch_text_title"
                 android:textStyle="bold" />
 
@@ -108,7 +108,7 @@
             android:layout_marginTop="2dp"
             android:layout_marginEnd="16dp"
             android:layout_marginBottom="2dp"
-            android:background="@color/divider" />
+            android:background="?attr/colorOutlineVariant" />
 
         <!-- 作者：小字，分隔线之下、左对齐 -->
         <TextView
@@ -121,7 +121,7 @@
             android:gravity="start"
             android:includeFontPadding="false"
             android:singleLine="true"
-            android:textColor="@color/text_secondary"
+            android:textColor="?attr/colorOnSurfaceVariant"
             android:textSize="@dimen/watch_text_sub" />
     </LinearLayout>
 
@@ -222,7 +222,7 @@
                 android:gravity="center"
                 android:maxLines="1"
                 android:text="0:00"
-                android:textColor="@color/text_secondary"
+                android:textColor="?attr/colorOnSurfaceVariant"
                 android:textSize="10sp" />
 
             <!-- 2026-11-28 M3E：进度条换 Material Slider（值域 0..1000，Java 侧按 /10 换算成百分比） -->
@@ -257,7 +257,7 @@
                 android:gravity="center"
                 android:maxLines="1"
                 android:text="0:00"
-                android:textColor="@color/text_secondary"
+                android:textColor="?attr/colorOnSurfaceVariant"
                 android:textSize="10sp" />
 
         </LinearLayout>

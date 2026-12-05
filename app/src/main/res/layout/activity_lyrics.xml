@@ -36,7 +36,7 @@
         android:marqueeRepeatLimit="marquee_forever"
         android:padding="6dp"
         android:singleLine="true"
-        android:textColor="@color/text_primary"
+        android:textColor="?attr/colorOnSurface"
         android:textSize="13sp"
         android:textStyle="bold" />
 
@@ -72,7 +72,7 @@
         android:layout_alignParentBottom="true"
         android:gravity="center"
         android:padding="4dp"
-        android:textColor="@color/text_secondary"
+        android:textColor="?attr/colorOnSurfaceVariant"
         android:textSize="10sp" />
 
 </RelativeLayout>

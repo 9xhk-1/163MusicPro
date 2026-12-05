@@ -34,7 +34,7 @@ public class SettingsHomeActivity extends BaseWatchActivity {
 
         TextView title = new TextView(this);
         title.setText("设置");
-        title.setTextColor(getResources().getColor(R.color.text_primary));
+        title.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurface(this));
         title.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 15);
         title.setGravity(android.view.Gravity.CENTER);
         title.setPadding(0, dpToPx(4), 0, dpToPx(10));
@@ -76,14 +76,14 @@ public class SettingsHomeActivity extends BaseWatchActivity {
 
         TextView t = new TextView(this);
         t.setText(name);
-        t.setTextColor(getResources().getColor(R.color.text_primary));
+        t.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurface(this));
         t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 14);
         t.setSingleLine(true);
         row.addView(t);
 
         TextView s = new TextView(this);
         s.setText(sub);
-        s.setTextColor(getResources().getColor(R.color.text_secondary));
+        s.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurfaceVariant(this));
         s.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 10);
         s.setMaxLines(2);
         s.setEllipsize(android.text.TextUtils.TruncateAt.END);

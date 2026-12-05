@@ -53,7 +53,7 @@ public class BilibiliHistoryActivity extends BaseWatchActivity {
         emptyView.setLayoutParams(new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         emptyView.setGravity(Gravity.CENTER);
-        emptyView.setTextColor(getResources().getColor(R.color.text_secondary));
+        emptyView.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurfaceVariant(this));
         emptyView.setTextSize(12);
         emptyView.setPadding(0, px(32), 0, 0);
         emptyView.setText("还没有打开过 B 站视频");
@@ -91,7 +91,7 @@ public class BilibiliHistoryActivity extends BaseWatchActivity {
         back.setLayoutParams(new LinearLayout.LayoutParams(px(30), px(30)));
         back.setPadding(px(5), px(5), px(5), px(5));
         back.setImageResource(R.drawable.ic_arrow_back);
-        back.setColorFilter(getResources().getColor(R.color.text_primary));
+        back.setColorFilter(com.qinghe.music163pro.util.ThemeManager.onSurface(this));
         back.setOnClickListener(v -> finish());
         bar.addView(back);
 
@@ -100,7 +100,7 @@ public class BilibiliHistoryActivity extends BaseWatchActivity {
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         tvTitle.setGravity(Gravity.START);
         tvTitle.setText("B站历史");
-        tvTitle.setTextColor(getResources().getColor(R.color.text_primary));
+        tvTitle.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurface(this));
         tvTitle.setTextSize(16);
         tvTitle.setTypeface(null, android.graphics.Typeface.BOLD);
         bar.addView(tvTitle);
@@ -139,7 +139,7 @@ public class BilibiliHistoryActivity extends BaseWatchActivity {
         item.setLayoutParams(params);
         item.setOrientation(LinearLayout.VERTICAL);
         item.setPadding(px(12), px(10), px(12), px(10));
-        item.setBackground(com.qinghe.music163pro.util.UiKit.roundedFill(item.getContext(), getResources().getColor(R.color.surface_elevated)));
+        item.setBackground(com.qinghe.music163pro.util.UiKit.roundedFill(item.getContext(), com.qinghe.music163pro.util.ThemeManager.surfaceContainerHigh(this)));
         item.setClickable(true);
         item.setFocusable(true);
         item.setOnClickListener(v -> openEntry(entry));
@@ -150,7 +150,7 @@ public class BilibiliHistoryActivity extends BaseWatchActivity {
 
         TextView title = new TextView(this);
         title.setText(entry.displayName());
-        title.setTextColor(getResources().getColor(R.color.text_primary));
+        title.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurface(this));
         title.setTextSize(16);
         title.setSingleLine(true);
         title.setEllipsize(TextUtils.TruncateAt.END);
@@ -167,7 +167,7 @@ public class BilibiliHistoryActivity extends BaseWatchActivity {
         }
         TextView sub = new TextView(this);
         sub.setText(sb.toString());
-        sub.setTextColor(getResources().getColor(R.color.text_secondary));
+        sub.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurfaceVariant(this));
         sub.setTextSize(11);
         sub.setSingleLine(true);
         sub.setEllipsize(TextUtils.TruncateAt.END);

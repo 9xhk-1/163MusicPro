@@ -19,7 +19,7 @@
             android:paddingTop="4dp"
             android:paddingBottom="8dp"
             android:text="编辑更多页面"
-            android:textColor="@color/text_primary"
+            android:textColor="?attr/colorOnSurface"
             android:textSize="14sp"
             android:textStyle="bold" />
 
@@ -30,7 +30,7 @@
             android:paddingEnd="16dp"
             android:paddingBottom="8dp"
             android:text="除设置外，勾选后会在更多页面立即显示。"
-            android:textColor="@color/text_secondary"
+            android:textColor="?attr/colorOnSurfaceVariant"
             android:textSize="11sp" />
 
         <LinearLayout

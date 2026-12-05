@@ -13,7 +13,7 @@
             android:layout_height="wrap_content"
             android:gravity="center"
             android:text="小天才模块"
-            android:textColor="@color/text_primary"
+            android:textColor="?attr/colorOnSurface"
             android:textSize="@dimen/watch_title_text_size"
             android:textStyle="bold" />
 
@@ -40,7 +40,7 @@
                 android:layout_marginTop="14dp"
                 android:lineSpacingExtra="2dp"
                 android:text="这款模块可以使您在手表上打开网易云音乐转发链接时改为打开163MusicPlus"
-                android:textColor="@color/text_secondary"
+                android:textColor="?attr/colorOnSurfaceVariant"
                 android:textSize="13sp" />
 
             <com.google.android.material.button.MaterialButton
@@ -69,7 +69,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
                 android:text="点击上方按钮开始下载模块"
-                android:textColor="@color/text_secondary"
+                android:textColor="?attr/colorOnSurfaceVariant"
                 android:textSize="12sp" />
 
         </LinearLayout>

@@ -30,7 +30,7 @@
         android:focusable="true"
         android:gravity="center"
         android:singleLine="true"
-        android:textColor="@color/text_secondary"
+        android:textColor="?attr/colorOnSurfaceVariant"
         android:textSize="11sp"
         android:visibility="gone" />
 
@@ -49,7 +49,7 @@
         android:layout_weight="1"
         android:gravity="center"
         android:text="@string/local_music_empty"
-        android:textColor="@color/text_secondary"
+        android:textColor="?attr/colorOnSurfaceVariant"
         android:textSize="13sp"
         android:visibility="gone" />
 </LinearLayout>

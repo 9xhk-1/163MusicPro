@@ -68,7 +68,7 @@ public class BilibiliBvidActivity extends BaseWatchActivity {
 
         LinearLayout inputCard = new LinearLayout(this);
         inputCard.setOrientation(LinearLayout.VERTICAL);
-        inputCard.setBackground(com.qinghe.music163pro.util.UiKit.roundedFill(inputCard.getContext(), getResources().getColor(R.color.surface_elevated)));
+        inputCard.setBackground(com.qinghe.music163pro.util.UiKit.roundedFill(inputCard.getContext(), com.qinghe.music163pro.util.ThemeManager.surfaceContainerHigh(this)));
         inputCard.setPadding(px(10), px(10), px(10), px(10));
         container.addView(inputCard);
 
@@ -76,7 +76,7 @@ public class BilibiliBvidActivity extends BaseWatchActivity {
         tvLabel.setLayoutParams(new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         tvLabel.setText("输入BV号");
-        tvLabel.setTextColor(getResources().getColor(R.color.text_secondary));
+        tvLabel.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurfaceVariant(this));
         tvLabel.setTextSize(11);
         tvLabel.setPadding(0, 0, 0, px(4));
         inputCard.addView(tvLabel);
@@ -84,9 +84,9 @@ public class BilibiliBvidActivity extends BaseWatchActivity {
         etBvid = new EditText(this);
         etBvid.setLayoutParams(new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, px(44)));
-        etBvid.setBackground(com.qinghe.music163pro.util.UiKit.roundedFill(etBvid.getContext(), getResources().getColor(R.color.surface_elevated)));
+        etBvid.setBackground(com.qinghe.music163pro.util.UiKit.roundedFill(etBvid.getContext(), com.qinghe.music163pro.util.ThemeManager.surfaceContainerHigh(this)));
         etBvid.setHint("BV1xxxxxxxxx");
-        etBvid.setTextColor(getResources().getColor(R.color.text_primary));
+        etBvid.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurface(this));
         etBvid.setHintTextColor(getResources().getColor(R.color.text_disabled));
         etBvid.setTextSize(12);
         etBvid.setInputType(InputType.TYPE_CLASS_TEXT);
@@ -105,7 +105,7 @@ public class BilibiliBvidActivity extends BaseWatchActivity {
         tvStatus = new TextView(this);
         tvStatus.setLayoutParams(new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        tvStatus.setTextColor(getResources().getColor(R.color.text_secondary));
+        tvStatus.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurfaceVariant(this));
         tvStatus.setTextSize(11);
         tvStatus.setPadding(0, px(8), 0, px(4));
         tvStatus.setVisibility(View.GONE);
@@ -194,7 +194,7 @@ public class BilibiliBvidActivity extends BaseWatchActivity {
                     row.setPadding(px(12), px(10), px(12), px(10));
                     row.setClickable(true);
                     row.setFocusable(true);
-                    row.setBackground(com.qinghe.music163pro.util.UiKit.roundedFill(row.getContext(), getResources().getColor(R.color.surface_elevated)));
+                    row.setBackground(com.qinghe.music163pro.util.UiKit.roundedFill(row.getContext(), com.qinghe.music163pro.util.ThemeManager.surfaceContainerHigh(BilibiliBvidActivity.this)));
                     row.setOnClickListener(v -> playAll(index));
 
                     TextView tvNum = new TextView(BilibiliBvidActivity.this);
@@ -202,7 +202,7 @@ public class BilibiliBvidActivity extends BaseWatchActivity {
                             px(24),
                             ViewGroup.LayoutParams.WRAP_CONTENT));
                     tvNum.setText(String.valueOf(page.page));
-                    tvNum.setTextColor(getResources().getColor(R.color.text_secondary));
+                    tvNum.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurfaceVariant(BilibiliBvidActivity.this));
                     tvNum.setTextSize(11);
                     tvNum.setGravity(Gravity.CENTER);
                     row.addView(tvNum);
@@ -214,7 +214,7 @@ public class BilibiliBvidActivity extends BaseWatchActivity {
 
                     TextView tvPart = new TextView(BilibiliBvidActivity.this);
                     tvPart.setText(page.part.isEmpty() ? page.videoTitle : page.part);
-                    tvPart.setTextColor(getResources().getColor(R.color.text_primary));
+                    tvPart.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurface(BilibiliBvidActivity.this));
                     tvPart.setTextSize(13);
                     tvPart.setSingleLine(true);
                     tvPart.setEllipsize(TextUtils.TruncateAt.END);
@@ -222,7 +222,7 @@ public class BilibiliBvidActivity extends BaseWatchActivity {
 
                     TextView tvDur = new TextView(BilibiliBvidActivity.this);
                     tvDur.setText(formatDuration(page.duration) + " · " + currentBvid);
-                    tvDur.setTextColor(getResources().getColor(R.color.text_secondary));
+                    tvDur.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurfaceVariant(BilibiliBvidActivity.this));
                     tvDur.setTextSize(11);
                     infoCol.addView(tvDur);
 
@@ -311,7 +311,7 @@ public class BilibiliBvidActivity extends BaseWatchActivity {
         back.setLayoutParams(new LinearLayout.LayoutParams(px(30), px(30)));
         back.setPadding(px(5), px(5), px(5), px(5));
         back.setImageResource(R.drawable.ic_arrow_back);
-        back.setColorFilter(getResources().getColor(R.color.text_primary));
+        back.setColorFilter(com.qinghe.music163pro.util.ThemeManager.onSurface(this));
         back.setOnClickListener(v -> finish());
         bar.addView(back);
 
@@ -321,7 +321,7 @@ public class BilibiliBvidActivity extends BaseWatchActivity {
         title.setLayoutParams(titleParams);
         title.setGravity(Gravity.CENTER);
         title.setText("从BV号打开");
-        title.setTextColor(getResources().getColor(R.color.text_primary));
+        title.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurface(this));
         title.setTextSize(16);
         title.setTypeface(null, android.graphics.Typeface.BOLD);
         bar.addView(title);

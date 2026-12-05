@@ -36,7 +36,7 @@ public class ThemeActivity extends BaseWatchActivity {
 
         TextView title = new TextView(this);
         title.setText("主题");
-        title.setTextColor(getResources().getColor(R.color.text_primary));
+        title.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurface(this));
         title.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 15);
         title.setGravity(Gravity.CENTER);
         title.setPadding(0, dpToPx(4), 0, dpToPx(8));
@@ -54,7 +54,7 @@ public class ThemeActivity extends BaseWatchActivity {
         TextView hint = new TextView(this);
         hint.setText("主题只改变强调色（按钮、高亮、选中态），不改变背景与文字颜色。\n"
                 + "当前：" + ThemeManager.name(this));
-        hint.setTextColor(getResources().getColor(R.color.text_secondary));
+        hint.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurfaceVariant(this));
         hint.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 10);
         hint.setLineSpacing(0f, 1.2f);
         hint.setPadding(dpToPx(10), dpToPx(12), dpToPx(10), 0);
@@ -92,7 +92,7 @@ public class ThemeActivity extends BaseWatchActivity {
         name.setText(custom != 0
                 ? String.format(java.util.Locale.ROOT, "自定义 #%06X", custom & 0xFFFFFF)
                 : "自定义色号…");
-        name.setTextColor(getResources().getColor(R.color.text_primary));
+        name.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurface(this));
         name.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 14);
         name.setLayoutParams(new LinearLayout.LayoutParams(
                 0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
@@ -130,7 +130,7 @@ public class ThemeActivity extends BaseWatchActivity {
 
         TextView name = new TextView(this);
         name.setText(ThemeManager.NAMES[index]);
-        name.setTextColor(getResources().getColor(R.color.text_primary));
+        name.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurface(this));
         name.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 14);
         name.setLayoutParams(new LinearLayout.LayoutParams(
                 0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));

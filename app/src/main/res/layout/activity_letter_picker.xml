@@ -28,7 +28,7 @@
         android:gravity="bottom|center_horizontal"
         android:paddingBottom="6dp"
         android:text="@string/letter_picker_title"
-        android:textColor="@color/text_primary"
+        android:textColor="?attr/colorOnSurface"
         android:textSize="@dimen/watch_title_text_size"
         android:textStyle="bold"
         android:letterSpacing="0.05" />
@@ -58,7 +58,7 @@
         android:layout_weight="1"
         android:gravity="center"
         android:text="@string/letter_picker_empty"
-        android:textColor="@color/text_secondary"
+        android:textColor="?attr/colorOnSurfaceVariant"
         android:textSize="13sp"
         android:visibility="gone" />
 </LinearLayout>

@@ -45,7 +45,7 @@ public class PlayLinkActivity extends BaseWatchActivity {
 
         TextView title = new TextView(this);
         title.setText("打开链接");
-        title.setTextColor(getResources().getColor(R.color.text_primary));
+        title.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurface(this));
         title.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,
                 getResources().getDimensionPixelSize(R.dimen.watch_title_text_size));
         title.setGravity(Gravity.CENTER);

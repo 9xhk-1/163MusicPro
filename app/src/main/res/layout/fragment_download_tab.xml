@@ -27,7 +27,7 @@
         android:layout_weight="1"
         android:gravity="center"
         android:text="@string/downloads_empty"
-        android:textColor="@color/text_secondary"
+        android:textColor="?attr/colorOnSurfaceVariant"
         android:textSize="@dimen/watch_text_sub"
         android:visibility="gone" />
 </LinearLayout>

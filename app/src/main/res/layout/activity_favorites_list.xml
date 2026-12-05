@@ -37,7 +37,7 @@
             android:focusable="true"
             android:padding="8dp"
             android:src="@drawable/ic_menu"
-            app:tint="@color/text_secondary" />
+            app:tint="?attr/colorOnSurfaceVariant" />
 
         <TextView
             android:id="@+id/tv_favorites_title"
@@ -51,7 +51,7 @@
             android:maxLines="1"
             android:singleLine="true"
             android:text="@string/favorites"
-            android:textColor="@color/text_primary"
+            android:textColor="?attr/colorOnSurface"
             android:textSize="@dimen/watch_title_text_size"
             android:textStyle="bold" />
     </RelativeLayout>
@@ -67,7 +67,7 @@
         android:paddingEnd="10dp"
         android:paddingBottom="2dp"
         android:singleLine="true"
-        android:textColor="@color/text_secondary"
+        android:textColor="?attr/colorOnSurfaceVariant"
         android:textSize="@dimen/watch_text_caption" />
 
     <!-- 4-12：三页容器（单曲 / 歌单 / 专辑），左右滑切页；标签行已按「迁移后去 Tab」口径删除 -->

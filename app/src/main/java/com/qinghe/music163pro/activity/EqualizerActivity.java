@@ -50,7 +50,7 @@ public class EqualizerActivity extends BaseWatchActivity {
 
         TextView title = new TextView(this);
         title.setText("音效");
-        title.setTextColor(getResources().getColor(R.color.text_primary));
+        title.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurface(this));
         title.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,
                 getResources().getDimensionPixelSize(R.dimen.watch_title_text_size));
         title.setGravity(Gravity.CENTER);
@@ -98,7 +98,7 @@ public class EqualizerActivity extends BaseWatchActivity {
         hint.setText("只影响播放输出，不改歌曲文件；均衡器设备段数 "
                 + EqualizerController.getDeviceBandCount()
                 + "，低音增强与响度增强走系统音效，可单独开关。");
-        hint.setTextColor(getResources().getColor(R.color.text_secondary));
+        hint.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurfaceVariant(this));
         hint.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 10);
         hint.setPadding(dpToPx(8), dpToPx(10), dpToPx(8), 0);
         hint.setLineSpacing(0f, 1.15f);
@@ -111,7 +111,7 @@ public class EqualizerActivity extends BaseWatchActivity {
     private TextView buildSectionTitle(String text) {
         TextView tv = new TextView(this);
         tv.setText(text);
-        tv.setTextColor(getResources().getColor(R.color.text_secondary));
+        tv.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurfaceVariant(this));
         tv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 11);
         tv.setPadding(dpToPx(8), dpToPx(10), 0, dpToPx(4));
         return tv;
@@ -190,7 +190,7 @@ public class EqualizerActivity extends BaseWatchActivity {
 
         TextView tvTitle = new TextView(this);
         tvTitle.setText(title);
-        tvTitle.setTextColor(getResources().getColor(R.color.text_primary));
+        tvTitle.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurface(this));
         tvTitle.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 14);
         tvTitle.setLayoutParams(new LinearLayout.LayoutParams(
                 0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
@@ -225,14 +225,14 @@ public class EqualizerActivity extends BaseWatchActivity {
 
         TextView tvTitle = new TextView(this);
         tvTitle.setText(title);
-        tvTitle.setTextColor(getResources().getColor(R.color.text_primary));
+        tvTitle.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurface(this));
         tvTitle.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 14);
         tvTitle.setSingleLine(true);
         titleCol.addView(tvTitle);
 
         TextView tvSub = new TextView(this);
         tvSub.setText(subtitle);
-        tvSub.setTextColor(getResources().getColor(R.color.text_secondary));
+        tvSub.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurfaceVariant(this));
         tvSub.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 10);
         tvSub.setPadding(0, dpToPx(1), 0, 0);
         tvSub.setSingleLine(true);
@@ -268,14 +268,14 @@ public class EqualizerActivity extends BaseWatchActivity {
 
         TextView tvTitle = new TextView(this);
         tvTitle.setText(title);
-        tvTitle.setTextColor(getResources().getColor(R.color.text_primary));
+        tvTitle.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurface(this));
         tvTitle.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 14);
         tvTitle.setSingleLine(true);
         titleCol.addView(tvTitle);
 
         TextView tvSub = new TextView(this);
         tvSub.setText(subtitle);
-        tvSub.setTextColor(getResources().getColor(R.color.text_secondary));
+        tvSub.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurfaceVariant(this));
         tvSub.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 10);
         tvSub.setPadding(0, dpToPx(1), 0, 0);
         titleCol.addView(tvSub);
@@ -297,7 +297,7 @@ public class EqualizerActivity extends BaseWatchActivity {
     private TextView buildStepButton(String label, Runnable action) {
         TextView btn = new TextView(this);
         btn.setText(label);
-        btn.setTextColor(getResources().getColor(R.color.text_primary));
+        btn.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurface(this));
         btn.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 16);
         btn.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams lp =

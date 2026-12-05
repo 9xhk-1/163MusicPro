@@ -38,7 +38,7 @@ public class DefaultCoverActivity extends BaseWatchActivity {
 
         TextView title = new TextView(this);
         title.setText("默认封面");
-        title.setTextColor(getResources().getColor(R.color.text_primary));
+        title.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurface(this));
         title.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 15);
         title.setGravity(android.view.Gravity.CENTER);
         title.setPadding(0, dpToPx(4), 0, dpToPx(10));
@@ -72,7 +72,7 @@ public class DefaultCoverActivity extends BaseWatchActivity {
 
         TextView hint = new TextView(this);
         hint.setText("歌曲没有封面信息时，列表左侧缩略图用这张图兜底，不再显示黑色。");
-        hint.setTextColor(getResources().getColor(R.color.text_secondary));
+        hint.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurfaceVariant(this));
         hint.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 10);
         hint.setPadding(dpToPx(8), dpToPx(10), dpToPx(8), 0);
         root.addView(hint);

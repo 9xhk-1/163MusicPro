@@ -19,7 +19,7 @@
             android:layout_height="wrap_content"
             android:gravity="center"
             android:text="上传到音乐云盘"
-            android:textColor="@color/text_primary"
+            android:textColor="?attr/colorOnSurface"
             android:textSize="@dimen/watch_title_text_size"
             android:textStyle="bold" />
 
@@ -39,7 +39,7 @@
             android:layout_marginTop="8dp"
             android:breakStrategy="simple"
             android:gravity="center"
-            android:textColor="@color/text_primary"
+            android:textColor="?attr/colorOnSurface"
             android:textSize="13sp" />
 
         <ProgressBar
@@ -59,7 +59,7 @@
             android:layout_marginTop="8dp"
             android:gravity="center"
             android:text="0%"
-            android:textColor="@color/text_primary"
+            android:textColor="?attr/colorOnSurface"
             android:textSize="14sp"
             android:textStyle="bold" />
 
@@ -70,7 +70,7 @@
             android:layout_marginTop="6dp"
             android:gravity="center"
             android:text="正在准备..."
-            android:textColor="@color/text_secondary"
+            android:textColor="?attr/colorOnSurfaceVariant"
             android:textSize="12sp" />
 
         <com.google.android.material.button.MaterialButton

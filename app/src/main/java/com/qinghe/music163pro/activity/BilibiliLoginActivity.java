@@ -64,7 +64,7 @@ public class BilibiliLoginActivity extends BaseWatchActivity {
         LinearLayout qrCard = new LinearLayout(this);
         qrCard.setOrientation(LinearLayout.VERTICAL);
         qrCard.setGravity(Gravity.CENTER_HORIZONTAL);
-        qrCard.setBackground(com.qinghe.music163pro.util.UiKit.roundedFill(qrCard.getContext(), getResources().getColor(R.color.surface_elevated)));
+        qrCard.setBackground(com.qinghe.music163pro.util.UiKit.roundedFill(qrCard.getContext(), com.qinghe.music163pro.util.ThemeManager.surfaceContainerHigh(this)));
         qrCard.setPadding(px(10), px(10), px(10), px(10));
         qrCard.setLayoutParams(new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -83,7 +83,7 @@ public class BilibiliLoginActivity extends BaseWatchActivity {
         tvStatus = new TextView(this);
         tvStatus.setLayoutParams(new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        tvStatus.setTextColor(getResources().getColor(R.color.text_secondary));
+        tvStatus.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurfaceVariant(this));
         tvStatus.setTextSize(11);
         tvStatus.setGravity(Gravity.CENTER);
         tvStatus.setPadding(0, px(8), 0, px(4));
@@ -99,7 +99,7 @@ public class BilibiliLoginActivity extends BaseWatchActivity {
         LinearLayout cookieCard = new LinearLayout(this);
         cookieCard.setOrientation(LinearLayout.VERTICAL);
         cookieCard.setBackground(com.qinghe.music163pro.util.UiKit.roundedFill(
-                cookieCard.getContext(), getResources().getColor(R.color.surface_elevated)));
+                cookieCard.getContext(), com.qinghe.music163pro.util.ThemeManager.surfaceContainerHigh(this)));
         cookieCard.setPadding(px(10), px(10), px(10), px(10));
         LinearLayout.LayoutParams cookieLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -109,7 +109,7 @@ public class BilibiliLoginActivity extends BaseWatchActivity {
 
         TextView cookieLabel = new TextView(this);
         cookieLabel.setText("或粘贴 Cookie 登录");
-        cookieLabel.setTextColor(getResources().getColor(R.color.text_secondary));
+        cookieLabel.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurfaceVariant(this));
         cookieLabel.setTextSize(12);
         cookieCard.addView(cookieLabel);
 
@@ -121,7 +121,7 @@ public class BilibiliLoginActivity extends BaseWatchActivity {
                 etCookie.getContext(), getResources().getColor(R.color.bg_dark)));
         etCookie.setHint("SESSDATA=... 或 {\"cookies\":\"...\"}");
         etCookie.setHintTextColor(getResources().getColor(R.color.text_disabled));
-        etCookie.setTextColor(getResources().getColor(R.color.text_primary));
+        etCookie.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurface(this));
         etCookie.setTextSize(11);
         etCookie.setInputType(InputType.TYPE_CLASS_TEXT
                 | InputType.TYPE_TEXT_FLAG_MULTI_LINE);
@@ -381,7 +381,7 @@ public class BilibiliLoginActivity extends BaseWatchActivity {
         back.setLayoutParams(new LinearLayout.LayoutParams(px(30), px(30)));
         back.setPadding(px(5), px(5), px(5), px(5));
         back.setImageResource(R.drawable.ic_arrow_back);
-        back.setColorFilter(getResources().getColor(R.color.text_primary));
+        back.setColorFilter(com.qinghe.music163pro.util.ThemeManager.onSurface(this));
         back.setOnClickListener(v -> finish());
         bar.addView(back);
 
@@ -391,7 +391,7 @@ public class BilibiliLoginActivity extends BaseWatchActivity {
         title.setLayoutParams(titleParams);
         title.setGravity(Gravity.CENTER);
         title.setText("B站扫码登录");
-        title.setTextColor(getResources().getColor(R.color.text_primary));
+        title.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurface(this));
         title.setTextSize(16);
         title.setTypeface(null, android.graphics.Typeface.BOLD);
         bar.addView(title);

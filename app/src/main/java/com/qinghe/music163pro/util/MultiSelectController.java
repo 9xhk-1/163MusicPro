@@ -406,7 +406,7 @@ public final class MultiSelectController {
         TextView handle = new TextView(activity);
         handle.setText("操作 ▴");
         handle.setTextSize(TypedValue.COMPLEX_UNIT_PX, px(11));
-        handle.setTextColor(activity.getResources().getColor(R.color.text_primary));
+        handle.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurface(activity));
         handle.setGravity(Gravity.CENTER);
         handle.setPadding(px(10), px(4), px(10), px(4));
         handle.setClickable(true);
@@ -496,7 +496,7 @@ public final class MultiSelectController {
 
         headerView = new TextView(activity);
         headerView.setTextSize(TypedValue.COMPLEX_UNIT_PX, px(13));
-        headerView.setTextColor(activity.getResources().getColor(R.color.text_primary));
+        headerView.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurface(activity));
         header.addView(headerView, new LinearLayout.LayoutParams(
                 0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 

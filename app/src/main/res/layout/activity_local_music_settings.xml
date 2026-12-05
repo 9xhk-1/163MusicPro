@@ -31,7 +31,7 @@
             android:maxLines="1"
             android:singleLine="true"
             android:text="@string/settings_local_music"
-            android:textColor="@color/text_primary"
+            android:textColor="?attr/colorOnSurface"
             android:textSize="@dimen/watch_title_text_size"
             android:textStyle="bold" />
     </LinearLayout>
@@ -69,7 +69,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/settings_loudness_balance"
-                        android:textColor="@color/text_primary"
+                        android:textColor="?attr/colorOnSurface"
                         android:textSize="@dimen/watch_text_body"
                         android:singleLine="true"
                         android:ellipsize="end" />
@@ -78,7 +78,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/settings_loudness_balance_desc"
-                        android:textColor="@color/text_secondary"
+                        android:textColor="?attr/colorOnSurfaceVariant"
                         android:textSize="@dimen/watch_text_caption"
                         android:maxLines="1"
                         android:ellipsize="end" />
@@ -122,7 +122,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/scan_dirs_title"
-                        android:textColor="@color/text_primary"
+                        android:textColor="?attr/colorOnSurface"
                         android:textSize="@dimen/watch_text_body"
                         android:singleLine="true"
                         android:ellipsize="end" />
@@ -131,7 +131,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/scan_dirs_hint"
-                        android:textColor="@color/text_secondary"
+                        android:textColor="?attr/colorOnSurfaceVariant"
                         android:textSize="@dimen/watch_text_caption"
                         android:maxLines="1"
                         android:ellipsize="end" />
@@ -166,7 +166,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/settings_loudness"
-                        android:textColor="@color/text_primary"
+                        android:textColor="?attr/colorOnSurface"
                         android:textSize="@dimen/watch_text_body"
                         android:singleLine="true"
                         android:ellipsize="end" />
@@ -175,7 +175,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/settings_loudness_desc"
-                        android:textColor="@color/text_secondary"
+                        android:textColor="?attr/colorOnSurfaceVariant"
                         android:textSize="@dimen/watch_text_caption"
                         android:maxLines="1"
                         android:ellipsize="end" />
@@ -185,7 +185,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
-                    android:textColor="@color/text_secondary"
+                    android:textColor="?attr/colorOnSurfaceVariant"
                     android:textSize="@dimen/watch_text_caption"
                     android:singleLine="true" />
             </LinearLayout>
@@ -218,7 +218,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="内嵌封面歌词"
-                        android:textColor="@color/text_primary"
+                        android:textColor="?attr/colorOnSurface"
                         android:textSize="@dimen/watch_text_body"
                         android:singleLine="true"
                         android:ellipsize="end" />
@@ -227,7 +227,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="写入歌曲标签"
-                        android:textColor="@color/text_secondary"
+                        android:textColor="?attr/colorOnSurfaceVariant"
                         android:textSize="@dimen/watch_text_caption"
                         android:maxLines="1"
                         android:ellipsize="end" />
@@ -262,7 +262,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="本地歌曲去重"
-                        android:textColor="@color/text_primary"
+                        android:textColor="?attr/colorOnSurface"
                         android:textSize="@dimen/watch_text_body"
                         android:singleLine="true"
                         android:ellipsize="end" />
@@ -271,7 +271,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="相同内容的副本移入回收站"
-                        android:textColor="@color/text_secondary"
+                        android:textColor="?attr/colorOnSurfaceVariant"
                         android:textSize="@dimen/watch_text_caption"
                         android:singleLine="true"
                         android:ellipsize="end" />
@@ -305,7 +305,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/settings_hidden_tracks"
-                        android:textColor="@color/text_primary"
+                        android:textColor="?attr/colorOnSurface"
                         android:textSize="@dimen/watch_text_body"
                         android:singleLine="true"
                         android:ellipsize="end" />
@@ -314,7 +314,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/settings_hidden_tracks_desc"
-                        android:textColor="@color/text_secondary"
+                        android:textColor="?attr/colorOnSurfaceVariant"
                         android:textSize="@dimen/watch_text_caption"
                         android:maxLines="1"
                         android:ellipsize="end" />

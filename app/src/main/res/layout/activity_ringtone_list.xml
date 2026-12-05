@@ -11,7 +11,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="@string/ringtone_manager"
-        android:textColor="@color/text_primary"
+        android:textColor="?attr/colorOnSurface"
         android:textSize="@dimen/watch_title_text_size"
         android:textStyle="bold"
         android:letterSpacing="0.05"
@@ -33,7 +33,7 @@
         android:layout_weight="1"
         android:gravity="center"
         android:text="暂无铃声记录"
-        android:textColor="@color/text_secondary"
+        android:textColor="?attr/colorOnSurfaceVariant"
         android:textSize="13sp"
         android:visibility="gone" />
 </LinearLayout>

@@ -41,7 +41,7 @@
                 android:focusable="true"
                 android:padding="8dp"
                 android:src="@drawable/ic_menu"
-                app:tint="@color/text_secondary" />
+                app:tint="?attr/colorOnSurfaceVariant" />
 
             <TextView
                 android:id="@+id/tv_local_music_title"
@@ -55,7 +55,7 @@
                 android:maxLines="1"
                 android:singleLine="true"
                 android:text="@string/local_music"
-                android:textColor="@color/text_primary"
+                android:textColor="?attr/colorOnSurface"
                 android:textSize="@dimen/watch_title_text_size"
                 android:textStyle="bold" />
         </RelativeLayout>
@@ -82,7 +82,7 @@
                 android:focusable="true"
                 android:gravity="center"
                 android:text="下载"
-                android:textColor="@color/text_secondary"
+                android:textColor="?attr/colorOnSurfaceVariant"
                 android:textSize="13sp" />
 
             <TextView

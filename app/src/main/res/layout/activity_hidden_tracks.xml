@@ -30,7 +30,7 @@
             android:maxLines="1"
             android:singleLine="true"
             android:text="@string/hidden_tracks_title"
-            android:textColor="@color/text_primary"
+            android:textColor="?attr/colorOnSurface"
             android:textSize="@dimen/watch_title_text_size"
             android:textStyle="bold" />
 
@@ -41,7 +41,7 @@
             android:ellipsize="end"
             android:singleLine="true"
             android:text="@string/hidden_tracks_hint"
-            android:textColor="@color/text_secondary"
+            android:textColor="?attr/colorOnSurfaceVariant"
             android:textSize="@dimen/watch_text_caption" />
     </LinearLayout>
 
@@ -60,7 +60,7 @@
         android:layout_weight="1"
         android:gravity="center"
         android:text="@string/hidden_tracks_empty"
-        android:textColor="@color/text_secondary"
+        android:textColor="?attr/colorOnSurfaceVariant"
         android:textSize="@dimen/watch_text_sub"
         android:visibility="gone" />
 </LinearLayout>

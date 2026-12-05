@@ -77,13 +77,13 @@ public class BilibiliSearchActivity extends BaseWatchActivity {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setBackground(com.qinghe.music163pro.util.UiKit.roundedFill(card.getContext(),
-                getResources().getColor(R.color.surface_elevated)));
+                com.qinghe.music163pro.util.ThemeManager.surfaceContainerHigh(this)));
         card.setPadding(px(12), px(12), px(12), px(12));
         root.addView(card);
 
         TextView label = new TextView(this);
         label.setText("搜索视频");
-        label.setTextColor(getResources().getColor(R.color.text_secondary));
+        label.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurfaceVariant(this));
         label.setTextSize(12);
         card.addView(label);
 
@@ -95,7 +95,7 @@ public class BilibiliSearchActivity extends BaseWatchActivity {
                 etKeyword.getContext(), getResources().getColor(R.color.bg_dark)));
         etKeyword.setHint("输入标题、UP主、关键词");
         etKeyword.setHintTextColor(getResources().getColor(R.color.text_disabled));
-        etKeyword.setTextColor(getResources().getColor(R.color.text_primary));
+        etKeyword.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurface(this));
         etKeyword.setTextSize(13);
         etKeyword.setInputType(InputType.TYPE_CLASS_TEXT);
         etKeyword.setPadding(px(10), px(6), px(10), px(6));
@@ -122,7 +122,7 @@ public class BilibiliSearchActivity extends BaseWatchActivity {
         tvStatus = new TextView(this);
         tvStatus.setLayoutParams(new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        tvStatus.setTextColor(getResources().getColor(R.color.text_secondary));
+        tvStatus.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurfaceVariant(this));
         tvStatus.setTextSize(11);
         tvStatus.setPadding(0, px(10), 0, px(4));
         tvStatus.setVisibility(View.GONE);
@@ -347,7 +347,7 @@ public class BilibiliSearchActivity extends BaseWatchActivity {
         for (String item : list) {
             TextView row = new TextView(this);
             row.setText(item);
-            row.setTextColor(getResources().getColor(R.color.text_secondary));
+            row.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurfaceVariant(this));
             row.setTextSize(12);
             row.setSingleLine(true);
             row.setEllipsize(TextUtils.TruncateAt.END);
@@ -384,7 +384,7 @@ public class BilibiliSearchActivity extends BaseWatchActivity {
             }
             TextView row = new TextView(this);
             row.setText(item);
-            row.setTextColor(getResources().getColor(R.color.text_secondary));
+            row.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurfaceVariant(this));
             row.setTextSize(12);
             row.setSingleLine(true);
             row.setEllipsize(TextUtils.TruncateAt.END);
@@ -416,7 +416,7 @@ public class BilibiliSearchActivity extends BaseWatchActivity {
         item.setOrientation(LinearLayout.VERTICAL);
         item.setPadding(px(12), px(10), px(12), px(10));
         item.setBackground(com.qinghe.music163pro.util.UiKit.roundedFill(item.getContext(),
-                getResources().getColor(R.color.surface_elevated)));
+                com.qinghe.music163pro.util.ThemeManager.surfaceContainerHigh(this)));
         item.setClickable(true);
         item.setFocusable(true);
         item.setOnClickListener(v -> {
@@ -429,7 +429,7 @@ public class BilibiliSearchActivity extends BaseWatchActivity {
 
         TextView title = new TextView(this);
         title.setText(video.title);
-        title.setTextColor(getResources().getColor(R.color.text_primary));
+        title.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurface(this));
         title.setTextSize(13);
         title.setSingleLine(true);
         title.setEllipsize(TextUtils.TruncateAt.END);
@@ -437,7 +437,7 @@ public class BilibiliSearchActivity extends BaseWatchActivity {
 
         TextView sub = new TextView(this);
         sub.setText(video.bvid + " · " + video.ownerName + " · " + formatDuration(video.duration));
-        sub.setTextColor(getResources().getColor(R.color.text_secondary));
+        sub.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurfaceVariant(this));
         sub.setTextSize(11);
         sub.setSingleLine(true);
         sub.setEllipsize(TextUtils.TruncateAt.END);
@@ -447,7 +447,7 @@ public class BilibiliSearchActivity extends BaseWatchActivity {
         if (!TextUtils.isEmpty(video.description)) {
             TextView desc = new TextView(this);
             desc.setText(video.description);
-            desc.setTextColor(getResources().getColor(R.color.text_secondary));
+            desc.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurfaceVariant(this));
             desc.setTextSize(10);
             desc.setMaxLines(2);
             desc.setEllipsize(TextUtils.TruncateAt.END);
@@ -468,7 +468,7 @@ public class BilibiliSearchActivity extends BaseWatchActivity {
         back.setLayoutParams(new LinearLayout.LayoutParams(px(30), px(30)));
         back.setPadding(px(5), px(5), px(5), px(5));
         back.setImageResource(R.drawable.ic_arrow_back);
-        back.setColorFilter(getResources().getColor(R.color.text_primary));
+        back.setColorFilter(com.qinghe.music163pro.util.ThemeManager.onSurface(this));
         back.setOnClickListener(v -> finish());
         bar.addView(back);
 
@@ -478,7 +478,7 @@ public class BilibiliSearchActivity extends BaseWatchActivity {
         title.setLayoutParams(titleParams);
         title.setGravity(Gravity.CENTER);
         title.setText("搜索视频");
-        title.setTextColor(getResources().getColor(R.color.text_primary));
+        title.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurface(this));
         title.setTextSize(16);
         title.setTypeface(null, android.graphics.Typeface.BOLD);
         bar.addView(title);

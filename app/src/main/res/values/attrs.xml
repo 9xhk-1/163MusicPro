@@ -6,4 +6,20 @@
       drawable 用 ?attr/colorAccentSoft 引用即可。
     -->
     <attr name="colorAccentSoft" format="color" />
+
+    <!--
+      M3E 中性色角色（2026-12-05）：headless 里每套种子色的 container / onSurface / outline
+      都由 HCT 派生、带该主题色相。主 repo 以前把这些写成固定 @color/，换主题时中性色不变。
+      现在定义成 attr，7 套 Theme style 各覆盖自己的 HCT 值，布局和代码通过 ?attr/ 取色，
+      切主题时整套色相跟着变。
+    -->
+    <attr name="colorOnSurface" format="color" />
+    <attr name="colorOnSurfaceVariant" format="color" />
+    <attr name="colorSurfaceContainerLow" format="color" />
+    <attr name="colorSurfaceContainer" format="color" />
+    <attr name="colorSurfaceContainerHigh" format="color" />
+    <attr name="colorSurfaceContainerHighest" format="color" />
+    <attr name="colorOutline" format="color" />
+    <attr name="colorOutlineVariant" format="color" />
+    <attr name="colorErrorRole" format="color" />
 </resources>

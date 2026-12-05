@@ -41,7 +41,7 @@
             android:focusable="true"
             android:padding="8dp"
             android:src="@drawable/ic_menu"
-            app:tint="@color/text_secondary" />
+            app:tint="?attr/colorOnSurfaceVariant" />
 
         <TextView
             android:id="@+id/tv_artist_title"
@@ -55,7 +55,7 @@
             android:maxLines="1"
             android:singleLine="true"
             android:text="歌手"
-            android:textColor="@color/text_primary"
+            android:textColor="?attr/colorOnSurface"
             android:textSize="@dimen/watch_title_text_size"
             android:textStyle="bold" />
     </RelativeLayout>
@@ -71,7 +71,7 @@
         android:paddingEnd="10dp"
         android:paddingBottom="2dp"
         android:singleLine="true"
-        android:textColor="@color/text_secondary"
+        android:textColor="?attr/colorOnSurfaceVariant"
         android:textSize="@dimen/watch_text_caption" />
 
     <!-- P8：两页容器（热门 50 首 / 全部歌曲），左右滑切页；原「热门 50 首 / 全部歌曲」标签行已删 -->

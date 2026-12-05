@@ -34,7 +34,7 @@
             android:contentDescription="@string/back"
             android:padding="4dp"
             android:src="@drawable/ic_arrow_back"
-            android:tint="@color/text_primary" />
+            android:tint="?attr/colorOnSurface" />
 
         <TextView
             android:id="@+id/tv_mv_player_title"
@@ -44,7 +44,7 @@
             android:layout_weight="1"
             android:ellipsize="end"
             android:maxLines="1"
-            android:textColor="@color/text_primary"
+            android:textColor="?attr/colorOnSurface"
             android:textSize="12sp" />
     </LinearLayout>
 
@@ -59,6 +59,6 @@
         android:paddingEnd="12dp"
         android:paddingBottom="6dp"
         android:text="正在加载视频..."
-        android:textColor="@color/text_primary"
+        android:textColor="?attr/colorOnSurface"
         android:textSize="12sp" />
 </FrameLayout>

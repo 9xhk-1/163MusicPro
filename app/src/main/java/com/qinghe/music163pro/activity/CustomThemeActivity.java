@@ -46,7 +46,7 @@ public class CustomThemeActivity extends BaseWatchActivity {
 
         TextView title = new TextView(this);
         title.setText("自定义主题");
-        title.setTextColor(getResources().getColor(R.color.text_primary));
+        title.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurface(this));
         title.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 15);
         title.setGravity(Gravity.CENTER);
         title.setPadding(0, dpToPx(4), 0, dpToPx(10));
@@ -58,8 +58,8 @@ public class CustomThemeActivity extends BaseWatchActivity {
         input.setSingleLine(true);
         input.setHint("#RRGGBB");
         input.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 14);
-        input.setTextColor(getResources().getColor(R.color.text_primary));
-        input.setHintTextColor(getResources().getColor(R.color.text_secondary));
+        input.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurface(this));
+        input.setHintTextColor(com.qinghe.music163pro.util.ThemeManager.onSurfaceVariant(this));
         int cur = ThemeManager.accentColor(this);
         input.setText(String.format(java.util.Locale.ROOT, "#%06X", cur & 0xFFFFFF));
         GradientDrawable inputBg = new GradientDrawable();
@@ -102,7 +102,7 @@ public class CustomThemeActivity extends BaseWatchActivity {
 
         hintView = new TextView(this);
         hintView.setText("按钮、高亮、进度条会变成这个颜色");
-        hintView.setTextColor(getResources().getColor(R.color.text_secondary));
+        hintView.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurfaceVariant(this));
         hintView.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 10);
         hintView.setPadding(0, dpToPx(2), 0, 0);
         textCol.addView(hintView);
@@ -162,7 +162,7 @@ public class CustomThemeActivity extends BaseWatchActivity {
                 swatch.setBackground(bad);
             }
             if (previewText != null) {
-                previewText.setTextColor(getResources().getColor(R.color.text_secondary));
+                previewText.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurfaceVariant(this));
             }
             return;
         }
@@ -177,7 +177,7 @@ public class CustomThemeActivity extends BaseWatchActivity {
         }
         if (hintView != null) {
             hintView.setText(String.format(java.util.Locale.ROOT, "#%06X", color & 0xFFFFFF));
-            hintView.setTextColor(getResources().getColor(R.color.text_secondary));
+            hintView.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurfaceVariant(this));
         }
     }
 

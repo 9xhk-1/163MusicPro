@@ -695,7 +695,7 @@ public class SettingsPageActivity extends BaseWatchActivity {
     private void addTitle(String text) {
         TextView t = new TextView(this);
         t.setText(text);
-        t.setTextColor(getResources().getColor(R.color.text_primary));
+        t.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurface(this));
         t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 15);
         t.setGravity(android.view.Gravity.CENTER);
         t.setPadding(0, dpToPx(4), 0, dpToPx(10));
@@ -716,7 +716,7 @@ public class SettingsPageActivity extends BaseWatchActivity {
     private void addTitleIntro(String intro) {
         TextView t = new TextView(this);
         t.setText(intro);
-        t.setTextColor(getResources().getColor(R.color.text_secondary));
+        t.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurfaceVariant(this));
         t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 11);
         t.setPadding(dpToPx(4), 0, dpToPx(4), dpToPx(10));
         container.addView(t);
@@ -777,7 +777,7 @@ public class SettingsPageActivity extends BaseWatchActivity {
                 0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         TextView t = new TextView(this);
         t.setText(title);
-        t.setTextColor(getResources().getColor(R.color.text_primary));
+        t.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurface(this));
         t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 13);
         t.setSingleLine(true);
         // 2026-11-22：开关行的标题也要自适应 —— 手表窄屏上开关占了宽度，长标题会被裁出半个字
@@ -828,7 +828,7 @@ public class SettingsPageActivity extends BaseWatchActivity {
         if (sub == null || sub.isEmpty()) {
             TextView t = new TextView(this);
             t.setText(title);
-            t.setTextColor(getResources().getColor(R.color.text_primary));
+            t.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurface(this));
             t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 13);
             t.setLayoutParams(new LinearLayout.LayoutParams(
                     0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
@@ -841,7 +841,7 @@ public class SettingsPageActivity extends BaseWatchActivity {
                     0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
             TextView t = new TextView(this);
             t.setText(title);
-            t.setTextColor(getResources().getColor(R.color.text_primary));
+            t.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurface(this));
             t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 13);
             t.setSingleLine(true);
             if (android.os.Build.VERSION.SDK_INT >= 26) {
@@ -887,7 +887,7 @@ public class SettingsPageActivity extends BaseWatchActivity {
 
         TextView t = new TextView(this);
         t.setText(title);
-        t.setTextColor(getResources().getColor(R.color.text_primary));
+        t.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurface(this));
         t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 13);
         t.setSingleLine(true);
         // 2026-11-22：标题超宽时自动缩小字号，避免出现「半个汉字」的裁切
@@ -922,7 +922,7 @@ public class SettingsPageActivity extends BaseWatchActivity {
         String text = sub == null ? "" : sub;
         TextView s = new TextView(this);
         s.setText(text);
-        s.setTextColor(getResources().getColor(R.color.text_secondary));
+        s.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurfaceVariant(this));
         s.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 10);
         s.setPadding(0, dpToPx(2), 0, 0);
         if (!foldable || text.length() < SHORT_DESC_MAX) {

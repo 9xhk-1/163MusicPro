@@ -22,7 +22,7 @@
             android:layout_toStartOf="@id/btn_local_playlist_more"
             android:layout_centerVertical="true"
             android:text="本地歌单"
-            android:textColor="@color/text_primary"
+            android:textColor="?attr/colorOnSurface"
             android:textSize="@dimen/watch_title_text_size"
             android:textStyle="bold"
             android:letterSpacing="0.05"
@@ -41,7 +41,7 @@
             android:focusable="true"
             android:padding="8dp"
             android:src="@drawable/ic_menu"
-            app:tint="@color/text_secondary" />
+            app:tint="?attr/colorOnSurfaceVariant" />
     </RelativeLayout>
 
     <!-- P3：独立信息行「N 首」（与下载页 / 收藏页同一口径） -->
@@ -54,7 +54,7 @@
         android:paddingEnd="2dp"
         android:paddingBottom="2dp"
         android:singleLine="true"
-        android:textColor="@color/text_secondary"
+        android:textColor="?attr/colorOnSurfaceVariant"
         android:textSize="12sp" />
 
     <!-- 状态行：搜索时显示命中数（点按清除搜索），平时不占高度 -->
@@ -68,7 +68,7 @@
         android:focusable="true"
         android:gravity="center"
         android:singleLine="true"
-        android:textColor="@color/text_secondary"
+        android:textColor="?attr/colorOnSurfaceVariant"
         android:textSize="11sp"
         android:visibility="gone" />
 
@@ -87,7 +87,7 @@
         android:layout_weight="1"
         android:gravity="center"
         android:text="歌单为空"
-        android:textColor="@color/text_secondary"
+        android:textColor="?attr/colorOnSurfaceVariant"
         android:textSize="13sp"
         android:visibility="gone" />
 </LinearLayout>

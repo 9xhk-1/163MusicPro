@@ -66,7 +66,7 @@ public class TransFileBrowserActivity extends BaseWatchActivity {
 
         TextView title = new TextView(this);
         title.setText("TransFiles");
-        title.setTextColor(getResources().getColor(R.color.text_primary));
+        title.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurface(this));
         title.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,
                 getResources().getDimensionPixelSize(R.dimen.watch_title_text_size));
         title.setGravity(Gravity.CENTER);
@@ -76,7 +76,7 @@ public class TransFileBrowserActivity extends BaseWatchActivity {
         WatchBackButton.applyTitleBarInset(this, title);
 
         tvPath = new TextView(this);
-        tvPath.setTextColor(getResources().getColor(R.color.text_secondary));
+        tvPath.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurfaceVariant(this));
         tvPath.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 10);
         tvPath.setSingleLine(true);
         tvPath.setEllipsize(android.text.TextUtils.TruncateAt.START);
@@ -95,7 +95,7 @@ public class TransFileBrowserActivity extends BaseWatchActivity {
         listWrap.addView(listView);
 
         tvEmpty = new TextView(this);
-        tvEmpty.setTextColor(getResources().getColor(R.color.text_secondary));
+        tvEmpty.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurfaceVariant(this));
         tvEmpty.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 12);
         tvEmpty.setGravity(Gravity.CENTER);
         tvEmpty.setText("这里还没有文件\n用电脑浏览器传一个过来试试");
@@ -107,7 +107,7 @@ public class TransFileBrowserActivity extends BaseWatchActivity {
 
         TextView hint = new TextView(this);
         hint.setText("点按打开（APK 会直接安装），长按可选打开方式或删除");
-        hint.setTextColor(getResources().getColor(R.color.text_secondary));
+        hint.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurfaceVariant(this));
         hint.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 10);
         hint.setGravity(Gravity.CENTER);
         hint.setPadding(0, dpToPx(4), 0, 0);
@@ -229,14 +229,14 @@ public class TransFileBrowserActivity extends BaseWatchActivity {
 
         TextView name = new TextView(this);
         name.setText(f.getName());
-        name.setTextColor(getResources().getColor(R.color.text_primary));
+        name.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurface(this));
         name.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 13);
         name.setSingleLine(true);
         name.setEllipsize(android.text.TextUtils.TruncateAt.MIDDLE);
         row.addView(name);
 
         TextView sub = new TextView(this);
-        sub.setTextColor(getResources().getColor(R.color.text_secondary));
+        sub.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurfaceVariant(this));
         sub.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 10);
         sub.setSingleLine(true);
         row.addView(sub);

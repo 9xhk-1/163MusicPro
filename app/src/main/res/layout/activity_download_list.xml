@@ -36,7 +36,7 @@
             android:focusable="true"
             android:padding="8dp"
             android:src="@drawable/ic_menu"
-            app:tint="@color/text_secondary" />
+            app:tint="?attr/colorOnSurfaceVariant" />
 
         <TextView
             android:id="@+id/tv_downloads_title"
@@ -50,7 +50,7 @@
             android:maxLines="1"
             android:singleLine="true"
             android:text="@string/downloads"
-            android:textColor="@color/text_primary"
+            android:textColor="?attr/colorOnSurface"
             android:textSize="@dimen/watch_title_text_size"
             android:textStyle="bold" />
     </RelativeLayout>
@@ -65,7 +65,7 @@
         android:paddingTop="2dp"
         android:paddingBottom="2dp"
         android:singleLine="true"
-        android:textColor="@color/text_secondary"
+        android:textColor="?attr/colorOnSurfaceVariant"
         android:textSize="@dimen/watch_text_caption" />
 
     <!-- 4-1：内容区 ViewPager2（第 0 页下载 / 第 1 页本地，没有 Tab 按钮、左右滑切换） -->

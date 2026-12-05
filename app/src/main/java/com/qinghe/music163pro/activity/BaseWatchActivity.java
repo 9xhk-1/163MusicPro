@@ -312,7 +312,7 @@ public abstract class BaseWatchActivity extends AppCompatActivity {
                 : com.google.android.material.R.attr.materialButtonStyle;
         MaterialButton button = new MaterialButton(this, null, styleAttr);
         button.setText(text);
-        button.setTextColor(getResources().getColor(R.color.text_primary));
+        button.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurface(this));
         button.setTextSize(13);
         button.setAllCaps(false);
         button.setInsetTop(0);

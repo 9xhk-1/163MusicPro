@@ -111,6 +111,47 @@ public final class ThemeManager {
         return COLORS[Math.max(0, Math.min(COLORS.length - 1, i))];
     }
 
+    /**
+     * 解析当前主题的中性色 attr（M3E HCT 角色色，2026-12-05）。
+     *
+     * <p>自绘页面原来用 {@code getResources().getColor(R.color.text_primary)} 取固定色，
+     * 换主题时中性色不变。改用本方法从 theme 里解析 {@code ?attr/colorOnSurface} 等，
+     * 7 套主题各自覆盖 HCT 值，切主题时色相跟着变。</p>
+     */
+    public static int resolveColor(Context context, int attrRes, int fallbackColor) {
+        if (context == null) return fallbackColor;
+        android.util.TypedValue tv = new android.util.TypedValue();
+        try {
+            if (!context.getTheme().resolveAttribute(attrRes, tv, true)) return fallbackColor;
+            if (tv.type == android.util.TypedValue.TYPE_INT_COLOR_ARGB8
+                    || tv.type == android.util.TypedValue.TYPE_INT_COLOR_RGB8
+                    || tv.type == android.util.TypedValue.TYPE_INT_COLOR_ARGB4
+                    || tv.type == android.util.TypedValue.TYPE_INT_COLOR_RGB4) {
+                return tv.data;
+            }
+            return androidx.core.content.ContextCompat.getColor(context, tv.resourceId);
+        } catch (Throwable t) {
+            return fallbackColor;
+        }
+    }
+
+    /** 常用角色的快捷方法（自绘页面把 getResources().getColor(R.color.X) 换成这些）。 */
+    public static int onSurface(Context c) {
+        return resolveColor(c, R.attr.colorOnSurface, 0xFFE8E0EA);
+    }
+    public static int onSurfaceVariant(Context c) {
+        return resolveColor(c, R.attr.colorOnSurfaceVariant, 0xFFCDC3D4);
+    }
+    public static int surfaceContainer(Context c) {
+        return resolveColor(c, R.attr.colorSurfaceContainer, 0xFF221E25);
+    }
+    public static int surfaceContainerHigh(Context c) {
+        return resolveColor(c, R.attr.colorSurfaceContainerHigh, 0xFF2C2830);
+    }
+    public static int outline(Context c) {
+        return resolveColor(c, R.attr.colorOutline, 0xFF978D9D);
+    }
+
     public static String name(Context context) {
         int custom = getCustomColor(context);
         if (custom != 0) {

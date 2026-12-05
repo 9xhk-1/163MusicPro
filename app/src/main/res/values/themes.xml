@@ -38,7 +38,18 @@
         <item name="android:colorControlHighlight">#33BB86FC</item>
         <!-- P1-10：半透明强调色（按下态 / 选中态底），各主题覆盖 -->
         <item name="colorAccentSoft">#33BB86FC</item>
-    </style>
+    
+        <!-- M3E HCT 中性色（随主题色相变化，2026-12-05） -->
+        <item name="colorOnSurface">#E8E0EA</item>
+        <item name="colorOnSurfaceVariant">#CDC3D4</item>
+        <item name="colorSurfaceContainerLow">#1E1A21</item>
+        <item name="colorSurfaceContainer">#221E25</item>
+        <item name="colorSurfaceContainerHigh">#2C2830</item>
+        <item name="colorSurfaceContainerHighest">#37333B</item>
+        <item name="colorOutline">#978D9D</item>
+        <item name="colorOutlineVariant">#4B4452</item>
+        <item name="colorErrorRole">#FFB4AB</item>
+</style>
 
     <!-- MainActivity theme: disables system swipe-to-dismiss -->
     <style name="AppTheme.Main" parent="AppTheme">
@@ -75,7 +86,18 @@
         <item name="colorSecondaryContainer">#5FE3D8</item>
         <item name="android:colorControlHighlight">#3339C5BB</item>
         <item name="colorAccentSoft">#3339C5BB</item>
-    </style>
+    
+        <!-- M3E HCT 中性色（随主题色相变化，2026-12-05） -->
+        <item name="colorOnSurface">#DEE4E2</item>
+        <item name="colorOnSurfaceVariant">#BBC9C7</item>
+        <item name="colorSurfaceContainerLow">#171D1C</item>
+        <item name="colorSurfaceContainer">#1B2120</item>
+        <item name="colorSurfaceContainerHigh">#252B2A</item>
+        <item name="colorSurfaceContainerHighest">#303635</item>
+        <item name="colorOutline">#869491</item>
+        <item name="colorOutlineVariant">#3C4948</item>
+        <item name="colorErrorRole">#FFB4AB</item>
+</style>
 
     <style name="Theme.App.Blue" parent="AppTheme">
         <item name="colorPrimary">#4A9EFF</item>
@@ -97,7 +119,18 @@
         <item name="colorSecondaryContainer">#FFC078</item>
         <item name="android:colorControlHighlight">#33FF9F43</item>
         <item name="colorAccentSoft">#33FF9F43</item>
-    </style>
+    
+        <!-- M3E HCT 中性色（随主题色相变化，2026-12-05） -->
+        <item name="colorOnSurface">#F0DFD5</item>
+        <item name="colorOnSurfaceVariant">#DAC2B1</item>
+        <item name="colorSurfaceContainerLow">#221A13</item>
+        <item name="colorSurfaceContainer">#261E17</item>
+        <item name="colorSurfaceContainerHigh">#312821</item>
+        <item name="colorSurfaceContainerHighest">#3D332C</item>
+        <item name="colorOutline">#A28D7D</item>
+        <item name="colorOutlineVariant">#544437</item>
+        <item name="colorErrorRole">#FFB4AB</item>
+</style>
 
     <!-- B站粉：需求方 2026-11-21 指定 #FE65A6（原樱花粉） -->
     <style name="Theme.App.Pink" parent="AppTheme">
@@ -109,7 +142,18 @@
         <item name="colorSecondaryContainer">#FF9CC5</item>
         <item name="android:colorControlHighlight">#33FE65A6</item>
         <item name="colorAccentSoft">#33FE65A6</item>
-    </style>
+    
+        <!-- M3E HCT 中性色（随主题色相变化，2026-12-05） -->
+        <item name="colorOnSurface">#F4DDE2</item>
+        <item name="colorOnSurfaceVariant">#DDBFC7</item>
+        <item name="colorSurfaceContainerLow">#24181C</item>
+        <item name="colorSurfaceContainer">#291C20</item>
+        <item name="colorSurfaceContainerHigh">#34262A</item>
+        <item name="colorSurfaceContainerHighest">#3F3135</item>
+        <item name="colorOutline">#A58A91</item>
+        <item name="colorOutlineVariant">#574148</item>
+        <item name="colorErrorRole">#FFB4AB</item>
+</style>
 
     <!-- 网易云红：需求方指定的 (252,61,73) = #FC3D49 -->
     <style name="Theme.App.NeteaseRed" parent="AppTheme">
@@ -121,7 +165,18 @@
         <item name="colorSecondaryContainer">#FF6E78</item>
         <item name="android:colorControlHighlight">#33FC3D49</item>
         <item name="colorAccentSoft">#33FC3D49</item>
-    </style>
+    
+        <!-- M3E HCT 中性色（随主题色相变化，2026-12-05） -->
+        <item name="colorOnSurface">#FBDBD9</item>
+        <item name="colorOnSurfaceVariant">#E5BDBB</item>
+        <item name="colorSurfaceContainerLow">#281716</item>
+        <item name="colorSurfaceContainer">#2C1B1A</item>
+        <item name="colorSurfaceContainerHigh">#382524</item>
+        <item name="colorSurfaceContainerHighest">#44302F</item>
+        <item name="colorOutline">#AC8886</item>
+        <item name="colorOutlineVariant">#5C3F3E</item>
+        <item name="colorErrorRole">#FFB4AB</item>
+</style>
 
     <!-- 星蓝：需求方指定的 (86,134,254) = #5686FE -->
     <style name="Theme.App.StarBlue" parent="AppTheme">
@@ -133,7 +188,18 @@
         <item name="colorSecondaryContainer">#7FA6FF</item>
         <item name="android:colorControlHighlight">#335686FE</item>
         <item name="colorAccentSoft">#335686FE</item>
-    </style>
+    
+        <!-- M3E HCT 中性色（随主题色相变化，2026-12-05） -->
+        <item name="colorOnSurface">#E2E2EC</item>
+        <item name="colorOnSurfaceVariant">#C3C6D6</item>
+        <item name="colorSurfaceContainerLow">#191B23</item>
+        <item name="colorSurfaceContainer">#1D1F27</item>
+        <item name="colorSurfaceContainerHigh">#282A31</item>
+        <item name="colorSurfaceContainerHighest">#33343C</item>
+        <item name="colorOutline">#8D909F</item>
+        <item name="colorOutlineVariant">#434654</item>
+        <item name="colorErrorRole">#FFB4AB</item>
+</style>
 
     <!-- 必刷题绿：需求方 2026-11-21 指定 RGB(147,213,10) = #93D50A -->
     <style name="Theme.App.ExamYellow" parent="AppTheme">
@@ -145,5 +211,16 @@
         <item name="colorSecondaryContainer">#B4E84E</item>
         <item name="android:colorControlHighlight">#3393D50A</item>
         <item name="colorAccentSoft">#3393D50A</item>
-    </style>
+    
+        <!-- M3E HCT 中性色（随主题色相变化，2026-12-05） -->
+        <item name="colorOnSurface">#E0E5D1</item>
+        <item name="colorOnSurfaceVariant">#C2CAAF</item>
+        <item name="colorSurfaceContainerLow">#191D11</item>
+        <item name="colorSurfaceContainer">#1D2115</item>
+        <item name="colorSurfaceContainerHigh">#272C1F</item>
+        <item name="colorSurfaceContainerHighest">#323629</item>
+        <item name="colorOutline">#8C947B</item>
+        <item name="colorOutlineVariant">#424935</item>
+        <item name="colorErrorRole">#FFB4AB</item>
+</style>
 </resources>

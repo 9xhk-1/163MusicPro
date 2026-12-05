@@ -31,7 +31,7 @@ public class BackgroundHubActivity extends BaseWatchActivity {
 
         TextView title = new TextView(this);
         title.setText("背景设置");
-        title.setTextColor(getResources().getColor(R.color.text_primary));
+        title.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurface(this));
         title.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 15);
         title.setGravity(android.view.Gravity.CENTER);
         title.setPadding(0, dpToPx(4), 0, dpToPx(10));
@@ -75,7 +75,7 @@ public class BackgroundHubActivity extends BaseWatchActivity {
 
         TextView t = new TextView(this);
         t.setText(title);
-        t.setTextColor(getResources().getColor(R.color.text_primary));
+        t.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurface(this));
         t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 14);
         t.setSingleLine(true);
         t.setEllipsize(android.text.TextUtils.TruncateAt.END);
@@ -83,7 +83,7 @@ public class BackgroundHubActivity extends BaseWatchActivity {
 
         TextView s = new TextView(this);
         s.setText(sub);
-        s.setTextColor(getResources().getColor(R.color.text_secondary));
+        s.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurfaceVariant(this));
         s.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 10);
         s.setPadding(0, dpToPx(1), 0, 0);
         s.setMaxLines(2);

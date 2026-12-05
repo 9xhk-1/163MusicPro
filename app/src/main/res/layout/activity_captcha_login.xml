@@ -38,7 +38,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/phone_label"
-                android:textColor="@color/text_secondary"
+                android:textColor="?attr/colorOnSurfaceVariant"
                 android:textSize="11sp"
                 android:paddingBottom="2dp" />
 
@@ -51,7 +51,7 @@
                 android:inputType="phone"
                 android:padding="8dp"
                 android:singleLine="true"
-                android:textColor="@color/text_primary"
+                android:textColor="?attr/colorOnSurface"
                 android:textColorHint="@color/text_disabled"
                 android:textSize="13sp" />
 
@@ -74,7 +74,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="短信验证码"
-                android:textColor="@color/text_secondary"
+                android:textColor="?attr/colorOnSurfaceVariant"
                 android:textSize="11sp"
                 android:paddingTop="6dp"
                 android:paddingBottom="2dp" />
@@ -88,7 +88,7 @@
                 android:inputType="number"
                 android:padding="8dp"
                 android:singleLine="true"
-                android:textColor="@color/text_primary"
+                android:textColor="?attr/colorOnSurface"
                 android:textColorHint="@color/text_disabled"
                 android:textSize="13sp" />
 
@@ -113,7 +113,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:gravity="center"
-                android:textColor="@color/text_secondary"
+                android:textColor="?attr/colorOnSurfaceVariant"
                 android:textSize="11sp" />
 
         </LinearLayout>

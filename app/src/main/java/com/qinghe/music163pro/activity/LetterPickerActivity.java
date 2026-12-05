@@ -182,7 +182,7 @@ public class LetterPickerActivity extends BaseWatchActivity {
                 // 副标题字号。原来取 9sp，在 320px 表盘上太吃力了 —— 用户反馈的正是
                 // 「字太小不好认」，别在新页面里重犯。10sp 是还能塞进格子的上限。
                 tvCount.setTextSize(10);
-                tvCount.setTextColor(getResources().getColor(R.color.text_secondary));
+                tvCount.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurfaceVariant(LetterPickerActivity.this));
                 tvCount.setIncludeFontPadding(false);
                 LinearLayout.LayoutParams countParams = new LinearLayout.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT,
@@ -197,7 +197,7 @@ public class LetterPickerActivity extends BaseWatchActivity {
             boolean current = position == indexOfCurrentGroup();
             tvLetter.setTextColor(current
                     ? com.qinghe.music163pro.util.ThemeManager.accentColor(LetterPickerActivity.this)
-                    : getResources().getColor(R.color.text_primary));
+                    : com.qinghe.music163pro.util.ThemeManager.onSurface(LetterPickerActivity.this));
             tvCount.setText(getString(R.string.letter_picker_count, group.count));
             return cell;
         }

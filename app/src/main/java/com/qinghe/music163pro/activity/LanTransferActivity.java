@@ -296,14 +296,14 @@ titleParams.addRule(android.widget.RelativeLayout.ALIGN_PARENT_START);
 
         TextView t = new TextView(this);
         t.setText(title);
-        t.setTextColor(getResources().getColor(R.color.text_primary));
+        t.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurface(this));
         t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 14);
         t.setSingleLine(true);
         textCol.addView(t);
 
         TextView subView = new TextView(this);
         subView.setText(sub);
-        subView.setTextColor(getResources().getColor(R.color.text_secondary));
+        subView.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurfaceVariant(this));
         subView.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 10);
         subView.setSingleLine(true);
         subView.setEllipsize(android.text.TextUtils.TruncateAt.END);

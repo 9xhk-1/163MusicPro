@@ -37,7 +37,7 @@ public class LanPageBackgroundActivity extends BaseWatchActivity {
 
         TextView title = new TextView(this);
         title.setText("局域网网页背景");
-        title.setTextColor(getResources().getColor(R.color.text_primary));
+        title.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurface(this));
         title.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 15);
         title.setGravity(android.view.Gravity.CENTER);
         title.setPadding(0, dpToPx(4), 0, dpToPx(10));
@@ -65,7 +65,7 @@ public class LanPageBackgroundActivity extends BaseWatchActivity {
 
         TextView hint = new TextView(this);
         hint.setText("背景图通过 /api/lan-bg 下发给上传页；未设置时网页用默认深色。");
-        hint.setTextColor(getResources().getColor(R.color.text_secondary));
+        hint.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurfaceVariant(this));
         hint.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 10);
         hint.setPadding(dpToPx(8), dpToPx(10), dpToPx(8), 0);
         root.addView(hint);

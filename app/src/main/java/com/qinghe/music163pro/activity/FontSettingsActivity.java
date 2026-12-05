@@ -38,7 +38,7 @@ public class FontSettingsActivity extends BaseWatchActivity {
 
         TextView title = new TextView(this);
         title.setText("自定义字体");
-        title.setTextColor(getResources().getColor(R.color.text_primary));
+        title.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurface(this));
         title.setTextSize(15);
         title.setGravity(Gravity.CENTER);
         title.setPadding(0, 0, 0, dpToPx(10));
@@ -57,7 +57,7 @@ public class FontSettingsActivity extends BaseWatchActivity {
 
         TextView hint = new TextView(this);
         hint.setText("字体文件保存在应用私有目录，全局生效；导入后重新进入页面即可看到效果。");
-        hint.setTextColor(getResources().getColor(R.color.text_secondary));
+        hint.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurfaceVariant(this));
         hint.setTextSize(10);
         hint.setPadding(dpToPx(8), dpToPx(12), dpToPx(8), 0);
         root.addView(hint);

@@ -117,7 +117,7 @@ public class BilibiliActivity extends BaseWatchActivity {
         title.setLayoutParams(titleParams);
         title.setGravity(Gravity.CENTER);
         title.setText("听bilibili");
-        title.setTextColor(getResources().getColor(R.color.text_primary));
+        title.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurface(this));
         title.setTextSize(16);
         title.setTypeface(null, android.graphics.Typeface.BOLD);
         bar.addView(title);
@@ -213,7 +213,7 @@ public class BilibiliActivity extends BaseWatchActivity {
         tvParams.setMarginStart(px(12));
         tv.setLayoutParams(tvParams);
         tv.setText(label);
-        tv.setTextColor(getResources().getColor(R.color.text_primary));
+        tv.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurface(this));
         tv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,
                 getResources().getDimensionPixelSize(R.dimen.watch_text_item));
         tv.setSingleLine(true);
