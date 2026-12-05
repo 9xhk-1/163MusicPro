@@ -4,40 +4,45 @@
     <color name="colorPrimary">#BB86FC</color>
     <color name="colorPrimaryDark">#3700B3</color>
     <color name="colorAccent">#03DAC6</color>
-    <color name="colorError">#CF6679</color>
-    <!-- M3 dark errorContainer：VIP 徽章底色 -->
-    <color name="colorErrorContainer">#8C1D18</color>
+    <color name="colorError">#FFB4AB</color>
+    <!-- M3 dark errorContainer：VIP 徽章底色（对齐 M3E #93000A） -->
+    <color name="colorErrorContainer">#93000A</color>
 
-    <!-- Surface / Background -->
+    <!-- Surface / Background
+         2026-12-05 视觉对齐 headless M3E（经典紫深色 HCT 派生）：
+         中性面色从「灰色 #1E1E1E」换成「带紫调的 M3 container 阶梯」，
+         文字从纯白换成 #E8E0EA（onSurface），与 M3E 真机一致；
+         品牌强调色（colorPrimary 等）由 ThemeManager 按 7 套主题覆盖，不在本文件动。 -->
     <color name="bg_dark">#000000</color>   <!-- M3E(Wear)：纯黑底，OLED 省电、内容浮现 -->
-    <color name="surface">#1E1E1E</color>
-    <color name="surface_elevated">#252525</color>
+    <color name="surface">#000000</color>          <!-- M3E surface=纯黑；卡片用 m3_surface_container -->
+    <color name="surface_elevated">#2C2830</color> <!-- M3 surfaceContainerHigh -->
     <color name="surface_overlay">#CC000000</color>
 
-    <!-- Text -->
-    <color name="text_primary">#FFFFFFFF</color>
-    <color name="text_secondary">#B3FFFFFF</color>
-    <color name="text_disabled">#61FFFFFF</color>
-    <color name="text_hint">#80FFFFFF</color>
+    <!-- Text（M3E onSurface / onSurfaceVariant） -->
+    <color name="text_primary">#FFE8E0EA</color>
+    <color name="text_secondary">#FFCDC3D4</color>
+    <color name="text_disabled">#61CDC3D4</color>
+    <color name="text_hint">#80CDC3D4</color>
 
-    <!-- Divider / Outline -->
-    <color name="divider">#1FFFFFFF</color>
-    <color name="outline">#38FFFFFF</color>
+    <!-- Divider / Outline（M3E outline / outlineVariant） -->
+    <color name="divider">#334B4452</color>
+    <color name="outline">#FF978D9D</color>
 
-    <!-- Icon tints -->
-    <color name="icon_active">#FFFFFFFF</color>
-    <color name="icon_inactive">#80FFFFFF</color>
+    <!-- Icon tints（M3E onSurface / onSurfaceVariant，中性色随主题对齐） -->
+    <color name="icon_active">#FFE8E0EA</color>
+    <color name="icon_inactive">#FFCDC3D4</color>
 
     <!-- Compatibility aliases -->
     <color name="white">#FFFFFFFF</color>
     <color name="black">#FF000000</color>
-    <color name="gray_light">#80FFFFFF</color>
-    <color name="gray_text">#B3FFFFFF</color>
+    <color name="gray_light">#80CDC3D4</color>
+    <color name="gray_text">#FFCDC3D4</color>
     <color name="qr_background">#FFFFFFFF</color>
     <color name="favorite_red">#E53935</color>
-    <!-- M3 语义色（Wear M3E：surface container 层级） -->
-    <color name="m3_surface_container">#15151A</color>
-    <color name="m3_surface_container_high">#1E1F24</color>
-    <color name="m3_surface_container_highest">#26272D</color>
-    <color name="m3_outline">#3A3546</color>
+    <!-- M3 语义色（Wear M3E：surface container 五级 HCT 派生值，2026-12-05 对齐 headless） -->
+    <color name="m3_surface_container_low">#1E1A21</color>
+    <color name="m3_surface_container">#221E25</color>
+    <color name="m3_surface_container_high">#2C2830</color>
+    <color name="m3_surface_container_highest">#37333B</color>
+    <color name="m3_outline">#4B4452</color>
 </resources>

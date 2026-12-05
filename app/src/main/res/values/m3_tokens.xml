@@ -1,23 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  M3E（Material 3 Expressive）设计 token · 2026-11-28
+  M3E（Material 3 Expressive）设计 token · 2026-11-28 建立 / 2026-12-05 对齐 headless M3E
   规则：页面与 drawable 只允许引用这里的形状/字号/间距，不再各写数值。
-  取值参考 Wear M3E：更大的圆角、胶囊按钮、紧凑但可读的字号阶。
+  2026-12-05 按 headless M3E 规范（ui/theme/M3Shape + M3Type）对齐：
+    卡片 18→20dp、弹层 24→28dp；DISPLAY 22→28sp、LABEL 12→13sp、CAPTION 10→11sp。
+  注意：watch_text_* 另一套字号阶梯已在 d6cf890 统一过，与本文件独立，本轮不动以免回归。
 -->
 <resources>
     <!-- ===== 形状 ===== -->
-    <dimen name="m3_corner_s">12dp</dimen>      <!-- 小容器：chip / 标签 -->
+    <dimen name="m3_corner_s">12dp</dimen>      <!-- 小容器：chip / 标签（M3E CHIP=12dp，保持） -->
     <dimen name="m3_corner_m">16dp</dimen>      <!-- 输入框 / 小卡片 -->
-    <dimen name="m3_corner_l">18dp</dimen>      <!-- 标准卡片 -->
-    <dimen name="m3_corner_xl">24dp</dimen>     <!-- 弹窗 / 大容器 -->
+    <dimen name="m3_corner_l">20dp</dimen>      <!-- 标准卡片（M3E CARD=20dp） -->
+    <dimen name="m3_corner_xl">28dp</dimen>     <!-- 弹窗 / 大容器（M3E SHEET=28dp） -->
     <dimen name="m3_corner_full">999dp</dimen>  <!-- 按钮（胶囊） -->
 
-    <!-- ===== 字号（Wear 类型阶） ===== -->
-    <dimen name="m3_type_display">22sp</dimen>
-    <dimen name="m3_type_title">16sp</dimen>
-    <dimen name="m3_type_body">14sp</dimen>
-    <dimen name="m3_type_label">12sp</dimen>
-    <dimen name="m3_type_caption">10sp</dimen>
+    <!-- ===== 字号（Wear 类型阶，对齐 headless M3Type） ===== -->
+    <dimen name="m3_type_display">28sp</dimen>  <!-- 弹层音量数字 / AB 时间点 -->
+    <dimen name="m3_type_title">16sp</dimen>    <!-- 顶栏标题 / 卡片主标题（保持） -->
+    <dimen name="m3_type_body">14sp</dimen>     <!-- 正文（保持） -->
+    <dimen name="m3_type_label">13sp</dimen>    <!-- 按钮 / Chip / 宫格标签 -->
+    <dimen name="m3_type_caption">11sp</dimen>  <!-- 时间 / 徽章 / 说明 -->
 
     <!-- ===== 间距 ===== -->
     <dimen name="m3_space_xs">4dp</dimen>
