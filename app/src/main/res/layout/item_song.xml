@@ -11,8 +11,8 @@
     android:layout_marginBottom="2dp"
     android:paddingStart="10dp"
     android:paddingEnd="10dp"
-    android:paddingTop="6dp"
-    android:paddingBottom="6dp">
+    android:paddingTop="8dp"
+    android:paddingBottom="8dp">
 
     <ImageView
         android:id="@+id/iv_cover"
@@ -61,7 +61,7 @@
                 android:marqueeRepeatLimit="marquee_forever"
                 android:singleLine="true"
                 android:textColor="?attr/colorOnSurface"
-                android:textSize="@dimen/watch_text_body" />
+                android:textSize="13sp" />
         </LinearLayout>
 
         <TextView
@@ -71,7 +71,7 @@
             android:ellipsize="end"
             android:singleLine="true"
             android:textColor="?attr/colorOnSurfaceVariant"
-            android:textSize="@dimen/watch_text_caption" />
+            android:textSize="10.5sp" />
 
         <!-- 下载进度，仅下载列表会用到；默认 GONE，对其他列表无影响 -->
         <TextView

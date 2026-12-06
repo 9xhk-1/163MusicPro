@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  「正在播放」那一行的卡片底（2026-12-07）。
+
+  与 bg_card_row 完全同一套内缩与圆角，只把常态底色换成主色淡底 ——
+  列表里有 2~3 千首时光靠标题变色很难一下子扫到「现在放到哪首」。
+
+  这里不做按下态：底本身已经是主色淡底，再叠一层按下高亮反而分不清层次；
+  点击反馈仍由列表的滚动/选中行为给出（本文件与下载列表共用同一份 item_song）。
+-->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:insetLeft="6dp"
+    android:insetTop="3dp"
+    android:insetRight="6dp"
+    android:insetBottom="3dp">
+    <shape android:shape="rectangle">
+        <solid android:color="?attr/colorAccentSoft" />
+        <corners android:radius="@dimen/m3_corner_s" />
+    </shape>
+</inset>

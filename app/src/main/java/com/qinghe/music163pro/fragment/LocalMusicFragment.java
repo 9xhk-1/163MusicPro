@@ -104,6 +104,10 @@ public class LocalMusicFragment extends Fragment {
     private TextView statusView;
     private TextView emptyView;
     private ArrayAdapter<Song> adapter;
+
+    /** 列表行的两种标题色（正在播放 / 普通），建视图时取一次，避免逐行读主题偏好。 */
+    private int rowAccentColor;
+    private int rowNormalColor;
     private MultiSelectController multiSelect;
 
     /** 当前搜索关键词；空串表示未搜索。 */
@@ -146,6 +150,8 @@ public class LocalMusicFragment extends Fragment {
         sortMode = requireContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE)
                 .getInt(PREF_SORT_MODE, SORT_NAME);
 
+        rowAccentColor = com.qinghe.music163pro.util.ThemeManager.accentColor(requireContext());
+        rowNormalColor = com.qinghe.music163pro.util.ThemeManager.onSurface(requireContext());
         adapter = new ArrayAdapter<Song>(requireContext(), R.layout.item_song,
                 R.id.tv_item_name, localSongs) {
             @Override
@@ -190,6 +196,14 @@ public class LocalMusicFragment extends Fragment {
                         // 本地封面走 file:// ，NetworkImageLoader 已经支持这条分支
                         NetworkImageLoader.load(ivCover, song.getCoverUrl());
                     }
+                    // 2026-12-07：正在播放的那一行高亮（主色淡底 + 标题主色）。
+                    // 本地库动辄两三千首，只靠名字记住「刚才放到哪」不现实。
+                    boolean playing = isPlayingSong(song);
+                    row.setBackgroundResource(playing
+                            ? R.drawable.bg_card_row_active : R.drawable.bg_card_row);
+                    if (tvName != null) {
+                        tvName.setTextColor(playing ? rowAccentColor : rowNormalColor);
+                    }
                 }
                 return row;
             }
@@ -207,6 +221,10 @@ public class LocalMusicFragment extends Fragment {
         super.onResume();
         if (multiSelect != null) {
             multiSelect.exitSelectionMode();
+        }
+        // 2026-12-07：播放状态可能在别的页面变过，回来重画一遍让「正在播放」高亮跟上
+        if (listView != null) {
+            listView.invalidateViews();
         }
     }
 
@@ -791,6 +809,24 @@ public class LocalMusicFragment extends Fragment {
     // ==================== 交互 ====================
 
     /** 点击播放：整张当前本地列表作为播放队列，再从该位置开始。 */
+    /**
+     * 这一行是不是「正在播放」的那一首。
+     *
+     * <p>本地曲目没有稳定的数字 id（扫描重建后 id 会变），所以按<b>曲名 + 曲师</b>比对 ——
+     * 对本地库来说这已经足够唯一，也不会误伤下载列表（那一份用的是同一批 Song 对象）。</p>
+     */
+    private boolean isPlayingSong(Song song) {
+        if (song == null) {
+            return false;
+        }
+        Song current = MusicPlayerManager.getInstance().getCurrentSong();
+        if (current == null) {
+            return false;
+        }
+        return TextUtils.equals(current.getName(), song.getName())
+                && TextUtils.equals(current.getArtist(), song.getArtist());
+    }
+
     private void playFrom(int position) {
         if (position < 0 || position >= localSongs.size()) {
             return;

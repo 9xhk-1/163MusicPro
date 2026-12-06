@@ -23,7 +23,7 @@
     <TextView
         android:id="@+id/tv_status_row"
         android:layout_width="match_parent"
-        android:layout_height="32dp"
+        android:layout_height="30dp"
         android:background="@drawable/bg_selectable_rounded"
         android:clickable="true"
         android:ellipsize="end"
@@ -31,7 +31,7 @@
         android:gravity="center"
         android:singleLine="true"
         android:textColor="?attr/colorOnSurfaceVariant"
-        android:textSize="11sp"
+        android:textSize="10.5sp"
         android:visibility="gone" />
 
     <ListView
@@ -40,7 +40,10 @@
         android:layout_height="0dp"
         android:layout_weight="1"
         android:divider="@null"
-        android:dividerHeight="0.5dp" />
+        android:dividerHeight="0.5dp"
+        android:paddingTop="2dp"
+        android:paddingBottom="6dp"
+        android:clipToPadding="false" />
 
     <TextView
         android:id="@+id/tv_local_music_empty"
@@ -50,6 +53,6 @@
         android:gravity="center"
         android:text="@string/local_music_empty"
         android:textColor="?attr/colorOnSurfaceVariant"
-        android:textSize="13sp"
+        android:textSize="12sp"
         android:visibility="gone" />
 </LinearLayout>

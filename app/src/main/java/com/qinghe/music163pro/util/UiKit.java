@@ -547,6 +547,9 @@ public final class UiKit {
             return;
         }
         tab.setTextColor(selected ? COLOR_TAB_ACTIVE : COLOR_TAB_INACTIVE);
+        // 2026-12-07：13sp 下只换颜色太难分辨，选中再加一档字重
+        tab.setTypeface(null, selected
+                ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
     }
 
     /**
