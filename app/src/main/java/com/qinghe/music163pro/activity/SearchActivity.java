@@ -528,14 +528,26 @@ public class SearchActivity extends BaseWatchActivity implements SearchListFragm
 
         if (etSearch != null) {
             // 有按钮：左侧让出一个按钮位 + 一点间隙，文字从按钮右缘开始
-            // 无按钮：常规内边距 + 放大镜
-            int textStart = backVisible
-                    ? Math.max(dpToPx(18), margin + barHeight - rootPadStart + dpToPx(6))
-                    : dpToPx(18);
-            etSearch.setPadding(textStart, etSearch.getPaddingTop(),
-                    etSearch.getPaddingEnd(), etSearch.getPaddingBottom());
-            etSearch.setCompoundDrawablesRelativeWithIntrinsicBounds(
-                    backVisible ? 0 : R.drawable.ic_search, 0, 0, 0);
+            // 无按钮：放大镜要落在「胶囊左端那个圆的圆心」上 —— 圆半径 = 栏高一半，
+            //        所以图标左缘 = 半径 − 图标半宽（之前固定 18dp，在圆里是偏左偏上的，用户已指出）
+            int iconSize = dpToPx(18);
+            if (backVisible) {
+                int textStart = Math.max(dpToPx(18),
+                        margin + barHeight - rootPadStart + dpToPx(6));
+                etSearch.setPadding(textStart, etSearch.getPaddingTop(),
+                        etSearch.getPaddingEnd(), etSearch.getPaddingBottom());
+                etSearch.setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, 0, 0);
+            } else {
+                android.graphics.drawable.Drawable icon =
+                        getResources().getDrawable(R.drawable.ic_search, getTheme()).mutate();
+                icon.setBounds(0, 0, iconSize, iconSize);
+                int colorAttr = com.qinghe.music163pro.util.ThemeManager.onSurfaceVariant(this);
+                icon.setTint(colorAttr);
+                etSearch.setCompoundDrawablesRelative(icon, null, null, null);
+                int textStart = Math.max(dpToPx(12), barHeight / 2 - iconSize / 2);
+                etSearch.setPadding(textStart, etSearch.getPaddingTop(),
+                        etSearch.getPaddingEnd(), etSearch.getPaddingBottom());
+            }
         }
 
         if (backVisible) {
