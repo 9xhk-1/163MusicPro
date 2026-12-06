@@ -229,6 +229,13 @@ public class SettingsPageActivity extends BaseWatchActivity {
                         ? "已开启" : "已关闭") + " · 低音 / 响度增强",
                 () -> startActivity(new Intent(this, EqualizerActivity.class)));
 
+        // 2026-12-06：防误触模式 —— 未连接蓝牙耳机时禁止一切播放入口
+        addSection("播放保护");
+        addSwitchRow("防误触模式", "开启后，只有连接蓝牙耳机才能播放（快捷键 / 线控 / 播放键都拦）",
+                com.qinghe.music163pro.util.MistouchPrefs.isEnabled(this),
+                (btn, checked) ->
+                        com.qinghe.music163pro.util.MistouchPrefs.setEnabled(this, checked));
+
         addSection("表冠");
         addSwitchRow("表冠调音量", "关闭后表冠不再调整音量",
                 com.qinghe.music163pro.util.CrownVolumePrefs.isEnabled(this),

@@ -401,11 +401,31 @@ public class MusicPlayerManager {
         }
     }
 
+    /**
+     * 防误触模式（2026-12-06）：未连蓝牙耳机时拒绝一切播放。
+     *
+     * <p>放在播放器层而不是某个按钮上，键盘快捷键 / 线控 / 播放键 / 列表点击 / 直链
+     * 最终都会走到这里的三个入口，挡一处等于全挡住。</p>
+     */
+    private boolean blockedByMistouchGuard() {
+        if (!com.qinghe.music163pro.util.MistouchPrefs.isEnabled(appContext)) {
+            return false;
+        }
+        if (com.qinghe.music163pro.util.BluetoothAudioGuard.isBluetoothAudioConnected(appContext)) {
+            return false;
+        }
+        com.qinghe.music163pro.util.UiKit.toast(appContext, "防误触模式：请先连接蓝牙耳机");
+        return true;
+    }
+
     public void play(String url) {
         play(url, 0, true);
     }
 
     private void play(String url, int resumePositionMs, boolean shouldPlayWhenReady) {
+        if (blockedByMistouchGuard()) {
+            return;
+        }
         stop();
         cancelBilibiliRefreshTimer();
         mediaPlayer = new MediaPlayer();
@@ -517,6 +537,9 @@ public class MusicPlayerManager {
 
     private void playLocalFile(String localPath, Song song, int resumePositionMs,
                                boolean shouldPlayWhenReady) {
+        if (blockedByMistouchGuard()) {
+            return;
+        }
         stop();
         cancelBilibiliRefreshTimer();
         mediaPlayer = new MediaPlayer();
@@ -1261,6 +1284,9 @@ public class MusicPlayerManager {
     }
 
     public void playCurrent() {
+        if (blockedByMistouchGuard()) {
+            return;
+        }
         Song song = getCurrentSong();
         if (song == null) return;
 
