@@ -1,14 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   S3：搜索框底。
-  原先是 `?attr/colorSurfaceContainerHigh` **平涂（直角）**，与 G1 之后全站的圆角风格不一致
-  （其余卡片用 bg_card_row / bg_card_tile，圆角 10dp）。
-  圆角取 10dp，与 `UiKit.DP_CARD_RADIUS` 同一量级（G1 的实测基准）。
+  原先是 `?attr/colorSurfaceContainerHigh` **平涂（直角）**，与全站圆角风格不一致。
+  2026-12-06 按 M3E 再收一档：搜索框做成**胶囊**（全圆角），与 M3E SearchBar 一致 ——
+  小圆角在窄屏上看着像「输入行」，胶囊一眼就是可输入区。
+
+  M3E 搜索栏默认还有一圈 1dp outline，这里有意不加：深色表盘上多一圈线会显脏，
+  靠 surface container high 与页面底色的明度差分层即可。
 
   这里不需要 inset：搜索框不在 ListView 里，不受 AbsListView 丢弃 layout_margin 的影响。
 -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
     <solid android:color="?attr/colorSurfaceContainerHigh" />
-    <corners android:radius="@dimen/m3_corner_m" />
+    <corners android:radius="999dp" />
 </shape>

@@ -6,44 +6,48 @@
     android:orientation="vertical"
     android:padding="6dp">
 
-    <!-- Search bar -->
     <!--
-      paddingStart 给左上角浮动返回按钮让位。这里保留 40dp 只作兜底，
-      实际值由 SearchActivity 在运行时按 WatchBackButton 的真实占位覆盖 ——
-      返回按钮的占位随屏宽缩放，而且从 36px 放大到 48px 之后已经超过 40dp，
-      写死在这里就不够用了。
+      搜索栏（2026-12-06 按 M3E 重做）：
+      - 输入框改成胶囊，左侧内嵌放大镜（drawableStart），不再是「一个框 + 一个按钮」的旧观感；
+      - 高度 34dp：原来 30dp 在手上点不到，34dp 兼顾触摸与表盘高度；
+      - paddingStart 由 SearchActivity 运行时按返回按钮真实占位覆盖，这里写 40dp 只作兜底。
     -->
     <LinearLayout
         android:id="@+id/layout_search_bar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
+        android:gravity="center_vertical"
         android:paddingStart="40dp">
 
         <EditText
             android:id="@+id/et_search"
             android:layout_width="0dp"
-            android:layout_height="30dp"
+            android:layout_height="34dp"
             android:layout_weight="1"
             android:background="@drawable/bg_search_box"
+            android:drawableStart="@drawable/ic_search"
+            android:drawablePadding="6dp"
+            android:drawableTint="?attr/colorOnSurfaceVariant"
             android:hint="@string/search_hint"
+            android:imeOptions="actionSearch"
             android:inputType="text"
-            android:paddingStart="10dp"
+            android:paddingStart="12dp"
             android:paddingEnd="10dp"
             android:singleLine="true"
             android:textColor="?attr/colorOnSurface"
-            android:textColorHint="@color/text_disabled"
+            android:textColorHint="@attr/colorOnSurfaceVariant"
             android:textSize="@dimen/watch_text_sub" />
 
         <!--
-          高度 30dp 与左侧输入框一致；MaterialButton 自带上下 6dp inset（XML 的
+          高度 34dp 与输入框一致；MaterialButton 自带上下 6dp inset（XML 的
           app:insetTop 本工程 Material 版本不认），由 SearchActivity 代码里
-          setInsetTop/Bottom(0) 归零，保证底衬铺满 30dp、与输入框完全等高。
+          setInsetTop/Bottom(0) 归零，保证底衬铺满 34dp、与输入框完全等高。
         -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_search"
             android:layout_width="52dp"
-            android:layout_height="30dp"
+            android:layout_height="34dp"
             android:layout_marginStart="4dp"
             android:paddingStart="2dp"
             android:paddingEnd="2dp"
@@ -51,27 +55,42 @@
             android:text="@string/search"
             android:textSize="12sp"
             android:textAllCaps="false"
-            android:minHeight="30dp"
+            android:minHeight="34dp"
             style="@style/Widget.App.Button" />
     </LinearLayout>
 
     <!--
-      S1 收尾（需求方口径「其他 ViewPager2 + Fragment 的页面同」）：
-      原「单曲 / 歌单 / MV」标签行已删除（参考 去除指示_1.png / 多Tab实例_1.bmp），
-      结果页靠左右滑切换；当前页与已加载条数由下面的独立信息行显示。
+      信息行（2026-12-06）：不再单独占一整行的高度 —— 去掉上下留白、字号收到 11sp、
+      居中显示，视觉上更像「结果区的说明」而不是第二个元素。
+      原「单曲 / 歌单 / MV」标签行早前已按需求方口径删除，结果页靠左右滑切换。
     -->
     <TextView
         android:id="@+id/tv_search_info"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:ellipsize="end"
-        android:paddingStart="10dp"
-        android:paddingTop="2dp"
-        android:paddingEnd="10dp"
-        android:paddingBottom="2dp"
+        android:gravity="center"
+        android:paddingTop="3dp"
+        android:paddingBottom="1dp"
         android:singleLine="true"
         android:textColor="?attr/colorOnSurfaceVariant"
-        android:textSize="@dimen/watch_text_caption"
+        android:textSize="11sp"
+        android:visibility="gone" />
+
+    <!-- 搜索历史的小标题（只在有历史时显示，与信息行互斥） -->
+    <TextView
+        android:id="@+id/tv_history_header"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:letterSpacing="0.08"
+        android:paddingStart="12dp"
+        android:paddingTop="6dp"
+        android:paddingEnd="12dp"
+        android:paddingBottom="2dp"
+        android:singleLine="true"
+        android:text="@string/search_history"
+        android:textColor="?attr/colorOnSurfaceVariant"
+        android:textSize="11sp"
         android:visibility="gone" />
 
     <!-- S1：三个结果标签的容器（每页一个 SearchListFragment 子类） -->
@@ -87,7 +106,7 @@
         android:id="@+id/lv_history"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="4dp"
+        android:layout_marginTop="2dp"
         android:layout_weight="1"
         android:visibility="gone"
         android:divider="@null"

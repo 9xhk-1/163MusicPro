@@ -1,7 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  搜索历史行（2026-12-06 按 M3E 重做）。
+  - 高度用 minHeight 40dp 保触摸，不再靠 padding 硬撑；
+  - 图标 18dp、主色调淡（原来 16dp + 50% 白，看着像「灰掉的旧记录」）；
+  - 文字回到正文色（历史是可用入口，不是禁用项）；
+  - 底色继续用 bg_card_row：它自带 6dp 横向 inset，在 ListView 里才能露出行间隙
+    （AbsListView 会丢弃 layout_margin，所以 margin 在这里是历史遗留，保留无害）。
+-->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:minHeight="40dp"
     android:orientation="horizontal"
     android:gravity="center_vertical"
     android:background="@drawable/bg_card_row"
@@ -15,11 +24,12 @@
     android:paddingBottom="6dp">
 
     <ImageView
-        android:layout_width="16dp"
-        android:layout_height="16dp"
+        android:layout_width="18dp"
+        android:layout_height="18dp"
         android:src="@drawable/ic_history"
-        android:alpha="0.5"
-        android:layout_marginEnd="10dp" />
+        android:tint="?attr/colorPrimary"
+        android:alpha="0.85"
+        android:layout_marginEnd="8dp" />
 
     <TextView
         android:id="@+id/tv_history_text"
@@ -27,6 +37,6 @@
         android:layout_height="wrap_content"
         android:ellipsize="end"
         android:singleLine="true"
-        android:textColor="?attr/colorOnSurfaceVariant"
-        android:textSize="@dimen/watch_text_caption" />
+        android:textColor="?attr/colorOnSurface"
+        android:textSize="@dimen/watch_text_sub" />
 </LinearLayout>

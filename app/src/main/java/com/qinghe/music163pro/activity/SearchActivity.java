@@ -70,6 +70,8 @@ public class SearchActivity extends BaseWatchActivity implements SearchListFragm
     private EditText etSearch;
     private ListView lvHistory;
     private TextView tvSearchInfo;
+    /** 搜索历史的小标题（2026-12-06）：有历史时才出现，起「分区标题」作用。 */
+    private TextView tvHistoryHeader;
     private ViewPager2 vpSearchTabs;
     private ArrayAdapter<String> historyAdapter;
     /** 每个结果页最近一次回写的摘要（切页时直接取用，避免显示上一页的条数）。 */
@@ -104,6 +106,7 @@ public class SearchActivity extends BaseWatchActivity implements SearchListFragm
         etSearch = findViewById(R.id.et_search);
         lvHistory = findViewById(R.id.lv_history);
         tvSearchInfo = findViewById(R.id.tv_search_info);
+        tvHistoryHeader = findViewById(R.id.tv_history_header);
         vpSearchTabs = findViewById(R.id.vp_search_tabs);
         TextView btnSearch = findViewById(R.id.btn_search);
         // 归零 MaterialButton 默认上下 inset，让按钮底衬铺满 30dp，与输入框等高
@@ -383,6 +386,9 @@ public class SearchActivity extends BaseWatchActivity implements SearchListFragm
         tvSearchInfo.setVisibility(View.VISIBLE);
         vpSearchTabs.setVisibility(View.VISIBLE);
         lvHistory.setVisibility(View.GONE);
+        if (tvHistoryHeader != null) {
+            tvHistoryHeader.setVisibility(View.GONE);
+        }
         vpSearchTabs.setCurrentItem(currentTab, false);
         // 已创建的页各自重搜；之后才创建的页会在 onViewCreated 里用当前关键词补搜
         searchCreatedFragments(keyword);
@@ -397,6 +403,10 @@ public class SearchActivity extends BaseWatchActivity implements SearchListFragm
     private void resolveShortLinkThenSearch(final String shortUrl) {
         tvSearchInfo.setVisibility(View.VISIBLE);
         tvSearchInfo.setText("正在解析短链…");
+        lvHistory.setVisibility(View.GONE);
+        if (tvHistoryHeader != null) {
+            tvHistoryHeader.setVisibility(View.GONE);
+        }
         new Thread(() -> {
             String keyword = null;
             try {
@@ -469,6 +479,9 @@ public class SearchActivity extends BaseWatchActivity implements SearchListFragm
     /** 未搜索时显示历史；搜索后隐藏（历史不属于结果标签页）。 */
     private void updateHistoryVisibility() {
         boolean showHistory = currentKeyword.isEmpty() && !historyList.isEmpty();
+        if (tvHistoryHeader != null) {
+            tvHistoryHeader.setVisibility(showHistory ? View.VISIBLE : View.GONE);
+        }
         lvHistory.setVisibility(showHistory ? View.VISIBLE : View.GONE);
         if (showHistory) {
             tvSearchInfo.setVisibility(View.GONE);
