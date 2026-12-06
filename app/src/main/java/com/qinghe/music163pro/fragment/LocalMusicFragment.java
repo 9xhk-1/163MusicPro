@@ -193,6 +193,10 @@ public class LocalMusicFragment extends Fragment {
                         }
                     }
                     if (ivCover != null) {
+                        // 没有内嵌封面的曲目直接收起封面位，否则文字左边永远空出 48dp
+                        // （本地库里相当一部分歌没有专辑图，实机上看就是「标题被推到右边」）
+                        boolean hasCover = !TextUtils.isEmpty(song.getCoverUrl());
+                        ivCover.setVisibility(hasCover ? View.VISIBLE : View.GONE);
                         // 本地封面走 file:// ，NetworkImageLoader 已经支持这条分支
                         NetworkImageLoader.load(ivCover, song.getCoverUrl());
                     }
