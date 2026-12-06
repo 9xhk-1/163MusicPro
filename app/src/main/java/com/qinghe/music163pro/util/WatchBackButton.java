@@ -632,6 +632,13 @@ public final class WatchBackButton {
      * @param topPx   按钮距内容区顶部的距离，传负数表示保持默认外边距
      */
     public static void resizeForActivity(Activity activity, int sizePx, int topPx) {
+        resizeForActivity(activity, sizePx, topPx, -1);
+    }
+
+    /**
+     * @param leftPx 按钮距内容区左侧的距离，传负数表示保持默认外边距
+     */
+    public static void resizeForActivity(Activity activity, int sizePx, int topPx, int leftPx) {
         if (activity == null) {
             return;
         }
@@ -651,7 +658,7 @@ public final class WatchBackButton {
             int padding = Math.max(0, Math.round((sizePx - sizePx * GLYPH_RATIO) / 2f));
             button.setPadding(padding, padding, padding, padding);
         }
-        lp.leftMargin = margin;
+        lp.leftMargin = leftPx >= 0 ? leftPx : margin;
         lp.topMargin = topPx >= 0 ? topPx : margin;
         button.setLayoutParams(lp);
     }
