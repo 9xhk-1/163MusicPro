@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  「更多」页三列磁贴的底（2026-12-06）。
+  与 bg_card_tile_ripple 的区别：那张是给「整行宽」的纵向菜单用的，左右内缩 6dp；
+  磁贴宽度只有屏宽 1/3，再内缩就变成细长条（实测像胶囊，文字被裁），
+  所以这里不内缩，圆角铺满整格。
+-->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="?attr/colorAccentSoft">
+    <item android:id="@android:id/mask">
+        <shape android:shape="rectangle">
+            <solid android:color="#FFFFFFFF" />
+            <corners android:radius="@dimen/m3_corner_l" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#1E1F24" />
+            <corners android:radius="@dimen/m3_corner_l" />
+        </shape>
+    </item>
+</ripple>

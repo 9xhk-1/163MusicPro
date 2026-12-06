@@ -28,12 +28,13 @@
     android:layout_weight="1"
     android:fillViewport="true">
 
-        <LinearLayout
+        <GridLayout
+        android:id="@+id/layout_more_grid"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:paddingTop="8dp"
-        android:paddingBottom="8dp">
+        android:columnCount="3"
+        android:padding="2dp"
+        android:useDefaultMargins="false">
 
             <!--
               本机音乐：只在「本地播放模式」下出现，并且被 applyMenuOrder() 提到列表最前。
@@ -534,6 +535,6 @@
      />
             </LinearLayout>
 
-        </LinearLayout>
+        </GridLayout>
     </ScrollView>
 </LinearLayout>

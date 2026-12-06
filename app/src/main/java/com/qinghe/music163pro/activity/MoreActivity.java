@@ -31,6 +31,19 @@ import java.util.List;
  */
 public class MoreActivity extends BaseWatchActivity {
 
+    /**
+     * 「更多」页磁贴的自适应比例（2026-12-06）。
+     *
+     * <p>全部相对「磁贴格可用宽度」取值，不写死 dp —— 224dp 的 OWW211 与更宽/更窄的
+     * 表盘、以及系统显示缩放变化，都按同一套比例自动放大缩小。</p>
+     */
+    /** 磁贴之间的空隙占可用宽度的比例（一行 3 格共 6 个空隙）。 */
+    private static final float GAP_RATIO = 0.018f;
+    /** 图标边长占格子宽度的比例。 */
+    private static final float ICON_RATIO = 0.40f;
+    /** 文字字号占格子宽度的比例（换算成 px 后落到 TextView 上）。 */
+    private static final float LABEL_RATIO = 0.155f;
+
     private View btnLocalMusic;
     private View btnProfile;
     private View btnPersonalFM;
@@ -237,6 +250,143 @@ public class MoreActivity extends BaseWatchActivity {
         // 打开链接：默认隐藏（KEY_OPEN_LINK 在 MoreMenuPreferences 里默认关闭）
         applyVisibility(btnOpenLink, MoreMenuPreferences.KEY_OPEN_LINK, false);
         applyMenuOrder();
+        applyM3eTileStyle();
+    }
+
+
+    /**
+     * 2026-12-06：参考 M3E「更多」页，把纵向菜单行改造成三列磁贴。
+     *
+     * <p>只改外观、不动排序与显隐：{@link #applyMenuOrder()} 仍然按用户偏好重排，
+     * 排完再统一套磁贴的布局参数与内部排版。</p>
+     */
+    private void applyM3eTileStyle() {
+        if (btnFavorites == null || btnFavorites.getParent() == null) {
+            return;
+        }
+        final android.view.ViewGroup parent = (android.view.ViewGroup) btnFavorites.getParent();
+        if (!(parent instanceof android.widget.GridLayout)) {
+            return;
+        }
+        // 必须等 parent 拿到真实宽度：GridLayout 的 weight 列在旧版本上会把子项量成 0
+        // （整页只剩标题、磁贴全不可见，已实测）。这里改成「按可用宽度算固定列宽」，
+        // 显式行列下标，不依赖任何权重分配。
+        parent.post(() -> layoutMoreTiles(parent));
+    }
+
+    /**
+     * 把「更多」页的纵向菜单行排成 3 列方形磁贴（图标在上、文字在下）。
+     *
+     * <p>尺寸全部由「磁贴格的实测可用宽度」按比例推算：换任何表盘尺寸 / 显示缩放
+     * 都不需要改常量，也不会出现挤成细长条或文字被裁。</p>
+     */
+    private void layoutMoreTiles(android.view.ViewGroup parent) {
+        if (parent == null || parent.getChildCount() == 0) {
+            return;
+        }
+        int gridWidth = parent.getWidth();
+        if (gridWidth <= 0) {
+            gridWidth = getResources().getDisplayMetrics().widthPixels;
+        }
+        int usable = gridWidth - parent.getPaddingLeft() - parent.getPaddingRight();
+        if (usable <= 0) {
+            usable = getResources().getDisplayMetrics().widthPixels;
+        }
+        // 3 列 + 每格左右各留 gap → 一行共 6 个 gap
+        int gap = Math.max(1, Math.round(usable * GAP_RATIO));
+        int cellWidth = (usable - gap * 6) / 3;
+        if (cellWidth <= 0) {
+            return;
+        }
+        int tileHeight = cellWidth;                                   // 方形，跟随屏宽
+        int inner = Math.max(1, Math.round(cellWidth * 0.08f));        // 磁贴内边距
+        int iconSize = Math.max(1, Math.round(cellWidth * ICON_RATIO));
+        int labelSizePx = Math.max(1, Math.round(cellWidth * LABEL_RATIO));
+
+        int cell = 0;
+        for (int i = 0; i < parent.getChildCount(); i++) {
+            android.view.View tile = parent.getChildAt(i);
+            if (!(tile instanceof android.widget.LinearLayout)
+                    || tile.getVisibility() != android.view.View.VISIBLE) {
+                continue;
+            }
+            android.widget.LinearLayout row = (android.widget.LinearLayout) tile;
+            row.setOrientation(android.widget.LinearLayout.VERTICAL);
+            row.setGravity(android.view.Gravity.CENTER);
+            row.setPadding(inner, inner, inner, inner);
+            // 磁贴尺寸只有 1/3 屏宽，必须换成不内缩的底（bg_card_tile_ripple 左右内缩 6dp，
+            // 会把磁贴压成细长胶囊）
+            row.setBackgroundResource(com.qinghe.music163pro.R.drawable.bg_more_tile);
+
+            int colIdx = cell % 3;
+            int rowIdx = cell / 3;
+            cell++;
+            android.widget.GridLayout.LayoutParams lp = new android.widget.GridLayout.LayoutParams(
+                    android.widget.GridLayout.spec(rowIdx),
+                    android.widget.GridLayout.spec(colIdx));
+            lp.width = cellWidth;
+            lp.height = tileHeight;
+            lp.setMargins(gap, gap, gap, gap);
+            row.setLayoutParams(lp);
+
+            if (row.getChildCount() < 2) {
+                continue;
+            }
+            android.view.View icon = row.getChildAt(0);
+            android.view.ViewGroup.LayoutParams ip = icon.getLayoutParams();
+            ip.width = iconSize;
+            ip.height = iconSize;
+            icon.setLayoutParams(ip);
+            icon.setAlpha(1f);
+            if (icon instanceof android.widget.ImageView) {
+                ((android.widget.ImageView) icon).setImageTintList(
+                        android.content.res.ColorStateList.valueOf(themeColor(android.R.attr.colorPrimary)));
+            }
+            android.view.View label = row.getChildAt(1);
+            if (label instanceof android.widget.TextView) {
+                android.widget.TextView tv = (android.widget.TextView) label;
+                tv.setGravity(android.view.Gravity.CENTER);
+                tv.setSingleLine(true);
+                tv.setEllipsize(android.text.TextUtils.TruncateAt.END);
+                tv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,
+                        fitLabelSize(tv, cellWidth - inner * 2, labelSizePx));
+                android.widget.LinearLayout.LayoutParams tp =
+                        new android.widget.LinearLayout.LayoutParams(
+                                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                                android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+                tp.topMargin = Math.round(inner * 0.6f);
+                label.setLayoutParams(tp);
+            }
+        }
+    }
+    /**
+     * 按实测字宽把字号收到能塞进磁贴为止（长词如「本地音乐管理」在窄屏不会被切掉）。
+     *
+     * <p>不用 autosize：它在同尺寸下有的机器上不生效，这里直接量一次宽度更可靠。</p>
+     */
+    private int fitLabelSize(android.widget.TextView tv, int availableWidth, int preferPx) {
+        CharSequence text = tv.getText();
+        if (text == null || text.length() == 0 || availableWidth <= 0) {
+            return preferPx;
+        }
+        android.text.TextPaint paint = new android.text.TextPaint(tv.getPaint());
+        paint.setTextSize(preferPx);
+        float textWidth = paint.measureText(text.toString());
+        if (textWidth <= 0 || textWidth <= availableWidth) {
+            return preferPx;
+        }
+        float scaled = preferPx * availableWidth / textWidth * 0.98f;
+        // 下限 55%：再小就没了辨识度，宁可留省略号
+        return Math.max(1, Math.round(Math.max(scaled, preferPx * 0.55f)));
+    }
+
+
+    private int themeColor(int attr) {
+        android.util.TypedValue value = new android.util.TypedValue();
+        if (getTheme().resolveAttribute(attr, value, true)) {
+            return value.data;
+        }
+        return 0xFFFFFFFF;
     }
 
     private void applyMenuOrder() {
