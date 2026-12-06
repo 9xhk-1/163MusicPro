@@ -91,19 +91,15 @@ public class SearchActivity extends BaseWatchActivity implements SearchListFragm
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_search);
 
-        // 搜索栏左边的留白原本在布局里写死 40dp，是按 36px 的返回按钮估的。
-        // 按钮放大到 48px 之后实际占位是 58px，写死的值就不够了（输入框左边缘会被压住），
-        // 所以改成运行时按真实占位设置 —— 这样以后调整按钮尺寸也不用再改布局。
-        View searchBar = findViewById(R.id.layout_search_bar);
-        if (searchBar != null) {
-            searchBar.setPadding(
-                    com.qinghe.music163pro.util.WatchBackButton.getReservedStartPadding(this),
-                    searchBar.getPaddingTop(),
-                    searchBar.getPaddingEnd(),
-                    searchBar.getPaddingBottom());
-        }
-
+        // 搜索栏左侧留白（2026-12-06 需求）：输入框要**扩到左边、贴着返回按钮**，
+        // 不再在返回键右侧多留一段空白。
+        //   - 有返回按钮：paddingStart = 按钮宽 + 按钮外边距 − 根布局左内边距，
+        //     这样输入框左缘正好落在按钮右缘；
+        //   - 无返回按钮：paddingStart = 0，输入框一直顶到屏幕左边；
+        //   - 有返回按钮时把输入框左侧的放大镜去掉 —— 它会被按钮压住（用户反馈的「重叠」）。
         etSearch = findViewById(R.id.et_search);
+        applySearchBarInset();
+
         lvHistory = findViewById(R.id.lv_history);
         tvSearchInfo = findViewById(R.id.tv_search_info);
         tvHistoryHeader = findViewById(R.id.tv_history_header);
@@ -487,6 +483,53 @@ public class SearchActivity extends BaseWatchActivity implements SearchListFragm
             tvSearchInfo.setVisibility(View.GONE);
             vpSearchTabs.setVisibility(View.GONE);
         }
+    }
+
+    /**
+     * 按「返回按钮是否显示」重排搜索栏左侧：输入框贴到按钮右缘（或顶到屏幕左边），
+     * 按钮存在时去掉输入框左侧放大镜（否则会被按钮压住）。
+     *
+     * <p>onCreate 与 onResume 都调用一次 —— 设置页里切换「显示返回按钮」后回到搜索页，
+     * 布局要立刻跟着变，不能等人杀进程重进。</p>
+     */
+    private void applySearchBarInset() {
+        View searchBar = findViewById(R.id.layout_search_bar);
+        if (searchBar == null) {
+            return;
+        }
+        boolean backVisible = com.qinghe.music163pro.util.WatchBackButton
+                .isBackButtonVisible(this);
+        int start;
+        if (backVisible) {
+            int reserved = com.qinghe.music163pro.util.WatchBackButton
+                    .getReservedStartPadding(this);       // 按钮宽 + 两个外边距
+            int size = com.qinghe.music163pro.util.WatchBackButton
+                    .getBackButtonSize(this);             // 按钮本体宽
+            int margin = Math.max(0, (reserved - size) / 2);
+            // 根布局自己有 6dp 左内边距，输入框左缘 = 根内边距 + paddingStart，
+            // 减掉它才是按钮右缘的真实位置
+            int rootPadStart = 0;
+            if (searchBar.getParent() instanceof View) {
+                rootPadStart = ((View) searchBar.getParent()).getPaddingStart();
+            }
+            start = Math.max(0, size + margin - rootPadStart);
+        } else {
+            start = 0;
+        }
+        searchBar.setPadding(start, searchBar.getPaddingTop(),
+                searchBar.getPaddingEnd(), searchBar.getPaddingBottom());
+
+        if (etSearch != null) {
+            // 只有「没有返回按钮」时才显示放大镜：按钮会在它上面
+            etSearch.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                    backVisible ? 0 : R.drawable.ic_search, 0, 0, 0);
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        applySearchBarInset();
     }
 
     @Override
