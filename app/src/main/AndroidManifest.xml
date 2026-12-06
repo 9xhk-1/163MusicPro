@@ -55,7 +55,6 @@
         <activity android:name=".activity.ScanDirsActivity" android:exported="false" />
         <activity android:name=".activity.FavoritesListActivity" android:exported="false" />
         <activity android:name=".activity.DownloadListActivity" android:exported="false" />
-        <activity android:name=".activity.LocalMusicActivity" android:exported="false" />
         <activity android:name=".activity.LanTransferActivity" android:exported="false" />
         <activity android:name=".activity.TransFileBrowserActivity" android:exported="false" />
         <activity android:name=".activity.LanSendActivity" android:exported="false" />

@@ -50,10 +50,6 @@
             android:exported="true"
             tools:replace="android:exported" />
         <activity
-            android:name=".activity.LocalMusicActivity"
-            android:exported="true"
-            tools:replace="android:exported" />
-        <activity
             android:name=".activity.DownloadListActivity"
             android:exported="true"
             tools:replace="android:exported" />
