@@ -604,6 +604,11 @@ public class LocalMusicFragment extends Fragment {
      * 打开独立的字母选择页（原来那条竖排窄索引条在 320px 表盘上点不准，
      * 换成独立一屏的大格子后触控面积翻了 5 倍以上）。
      */
+    /** 标题栏 A-Z 按钮转调（2026-12-06，M3E 风格顶栏）。 */
+    public void showLetterJump() {
+        openLetterPicker();
+    }
+
     private void openLetterPicker() {
         if (groupLetters.isEmpty()) {
             toast("还没有可跳转的字母");
@@ -690,6 +695,10 @@ public class LocalMusicFragment extends Fragment {
         }
         labels.add("刷新本地缓存（" + LocalMetadataIndex.size() + " 首已缓存）");
         final int idxRefresh = labels.size() - 1;
+        labels.add("本地设置");
+        final int idxSettings = labels.size() - 1;
+        labels.add("扫描本地音乐");
+        final int idxScan = labels.size() - 1;
         final String[] items = labels.toArray(new String[0]);
         WatchMenuDialog.show(requireContext(), getString(R.string.local_music), items, which -> {
             switch (which) {
@@ -713,6 +722,12 @@ public class LocalMusicFragment extends Fragment {
                 default:
                     if (which == idxRefresh) {
                         confirmRefreshCache();
+                    } else if (which == idxSettings) {
+                        startActivity(new Intent(requireContext(),
+                                com.qinghe.music163pro.activity.LocalMusicSettingsActivity.class));
+                    } else if (which == idxScan) {
+                        startActivity(new Intent(requireContext(),
+                                com.qinghe.music163pro.activity.ScanDirsActivity.class));
                     }
                     break;
             }

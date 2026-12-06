@@ -243,6 +243,22 @@ public class FavoritesSongsFragment extends FavoritesPageFragment<Song> {
         }
     }
 
+    /** 顶栏「播放全部」（2026-12-06，参考 M3E 收藏页）。 */
+    public void playAll() {
+        if (!isViewReady() || items.isEmpty()) {
+            toast("还没有可播放的收藏歌曲");
+            return;
+        }
+        java.util.List<Song> playlist = new java.util.ArrayList<>(items);
+        playerManager.setPlaylist(playlist, 0);
+        playerManager.playCurrent();
+        android.content.Intent intent = new android.content.Intent(requireContext(), MainActivity.class);
+        intent.addFlags(android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP
+                | android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        startActivity(intent);
+        requireActivity().finish();
+    }
+
     @Override
     protected void onItemClicked(int position, Song song) {
         // 播放队列 = 当前收藏列表（与改造前一致），然后回主界面（播放器页）。

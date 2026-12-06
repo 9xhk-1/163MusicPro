@@ -1,13 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  下载管理页（4-1/4-2 起是 ViewPager2 容器；L2 去多 Tab；L7 菜单能力回归）。
+  下载管理 / 本地音乐（音乐库）页容器。
 
-  需求方口径（2026-10-17 晚）：
-    · 标题与右侧动作在**同一行**、不要错开，「更多」用**矢量图标**（☰）而不是文字；
-    · 「其他需要展示的内容」放标题栏外的独立行（这里显示已下载首数）。
-
-  标题栏占位（撑到返回按钮底边 + 横向避开按钮与圆角）由
-  WatchBackButton.applySingleRowTitleBarInset() 统一处理。
+  2026-12-06：参考 M3E 音乐库——标题左对齐，顶栏右侧两个按钮（A-Z / ☰），
+  原来的信息行并入标题文本（「音乐库 · N 首」），不再单独占一行。
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -17,58 +13,59 @@
     android:orientation="vertical"
     android:padding="6dp">
 
-    <RelativeLayout
+    <LinearLayout
         android:id="@+id/layout_downloads_title_bar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:gravity="end|center_vertical"
+        android:orientation="horizontal"
         android:paddingBottom="2dp">
 
-        <!-- L7：☰ 菜单（内容按当前页分发：下载页 = 排序 + 整理文件名；本地页 = 本地音乐完整菜单） -->
+        <TextView
+            android:id="@+id/tv_downloads_title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="22dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:gravity="start|center_vertical"
+            android:letterSpacing="0.05"
+            android:maxLines="1"
+            android:singleLine="true"
+            android:text="音乐库"
+            android:textColor="?attr/colorOnSurface"
+            android:textSize="@dimen/watch_title_text_size"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/btn_library_az"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:background="@drawable/bg_selectable_rounded"
+            android:clickable="true"
+            android:ellipsize="none"
+            android:focusable="true"
+            android:gravity="center"
+            android:singleLine="true"
+            android:text="A-Z"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+
         <ImageView
             android:id="@+id/btn_tidy_downloads"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:layout_alignParentEnd="true"
-            android:layout_centerVertical="true"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
             android:background="@drawable/bg_selectable_rounded"
             android:clickable="true"
             android:contentDescription="更多"
             android:focusable="true"
-            android:padding="8dp"
+            android:padding="7dp"
             android:src="@drawable/ic_menu"
             app:tint="?attr/colorOnSurfaceVariant" />
+    </LinearLayout>
 
-        <TextView
-            android:id="@+id/tv_downloads_title"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_centerVertical="true"
-            android:layout_marginEnd="44dp"
-            android:ellipsize="end"
-            android:gravity="center"
-            android:letterSpacing="0.05"
-            android:maxLines="1"
-            android:singleLine="true"
-            android:text="@string/downloads"
-            android:textColor="?attr/colorOnSurface"
-            android:textSize="@dimen/watch_title_text_size"
-            android:textStyle="bold" />
-    </RelativeLayout>
-
-    <!-- L2：「其他需要展示的内容」独立行（多Tab实例_1.bmp）：下载页显示已下载首数，本地页隐藏 -->
-    <TextView
-        android:id="@+id/tv_downloads_count"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:paddingStart="10dp"
-        android:paddingEnd="10dp"
-        android:paddingTop="2dp"
-        android:paddingBottom="2dp"
-        android:singleLine="true"
-        android:textColor="?attr/colorOnSurfaceVariant"
-        android:textSize="@dimen/watch_text_caption" />
-
-    <!-- 4-1：内容区 ViewPager2（第 0 页下载 / 第 1 页本地，没有 Tab 按钮、左右滑切换） -->
+    <!-- 第 0 页下载 / 第 1 页本地，左右滑切换 -->
     <androidx.viewpager2.widget.ViewPager2
         android:id="@+id/vp_download_tabs"
         android:layout_width="match_parent"

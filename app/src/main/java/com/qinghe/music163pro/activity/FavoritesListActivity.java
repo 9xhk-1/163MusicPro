@@ -44,7 +44,8 @@ public class FavoritesListActivity extends BaseWatchActivity implements Favorite
     private static final String[] PAGE_NAMES = {"单曲", "歌单"};
 
     private ViewPager2 vpFavoritesTabs;
-    private TextView tvFavInfo;
+    private TextView tvFavTitle;
+    private String favInfoText = "";
     /** 每页最近一次回写的摘要（切页时直接取用，避免显示上一页的数字）。 */
     private final String[] pageSummaries = new String[PAGE_NAMES.length];
 
@@ -59,7 +60,20 @@ public class FavoritesListActivity extends BaseWatchActivity implements Favorite
         View titleBar = findViewById(R.id.layout_fav_title_bar);
         WatchBackButton.applySingleRowTitleBarInset(this, titleBar);
 
-        tvFavInfo = findViewById(R.id.tv_fav_info);
+        // 2026-12-06：参考 M3E 收藏页的「播放全部」（单曲页可用）
+        View btnPlayAll = findViewById(R.id.btn_fav_play_all);
+        if (btnPlayAll != null) {
+            btnPlayAll.setOnClickListener(v -> {
+                FavoritesPageFragment<?> page = currentPage();
+                if (page instanceof FavoritesSongsFragment) {
+                    ((FavoritesSongsFragment) page).playAll();
+                } else {
+                    com.qinghe.music163pro.util.UiKit.toast(this, "该页暂不支持播放全部");
+                }
+            });
+        }
+
+        tvFavTitle = findViewById(R.id.tv_favorites_title);
         View btnMenu = findViewById(R.id.btn_fav_menu);
         if (btnMenu != null) {
             btnMenu.setOnClickListener(v -> showFavoritesMenu());
@@ -145,16 +159,25 @@ public class FavoritesListActivity extends BaseWatchActivity implements Favorite
                 });
     }
 
-    /** 独立信息行：显示「当前页 · 数量」；数据还没回来时先显示页名，不留空白行。 */
+    /** 2026-12-06：信息行合并进标题——「收藏 · 单曲 · N 首」，省下一整行。 */
     private void updateInfoRow(int page) {
-        if (tvFavInfo == null || page < 0 || page >= PAGE_NAMES.length) {
+        if (page < 0 || page >= PAGE_NAMES.length) {
             return;
         }
         String text = pageSummaries[page];
         if (text == null || text.isEmpty()) {
             text = PAGE_NAMES[page];
         }
-        tvFavInfo.setText(text);
+        favInfoText = text;
+        refreshFavTitle();
+    }
+
+    private void refreshFavTitle() {
+        if (tvFavTitle == null) {
+            return;
+        }
+        // 标题空间只有约 190px，直接用页名+数量，不再重复「收藏」前缀
+        tvFavTitle.setText(favInfoText.isEmpty() ? "收藏" : favInfoText);
     }
 
     /** 当前可见页的 Fragment（ViewPager2 的页在 FragmentStateAdapter 里带 tag，但直接按页序号找更稳）。 */
