@@ -493,37 +493,52 @@ public class SearchActivity extends BaseWatchActivity implements SearchListFragm
      * 布局要立刻跟着变，不能等人杀进程重进。</p>
      */
     private void applySearchBarInset() {
-        View searchBar = findViewById(R.id.layout_search_bar);
+        final View searchBar = findViewById(R.id.layout_search_bar);
         if (searchBar == null) {
             return;
         }
-        boolean backVisible = com.qinghe.music163pro.util.WatchBackButton
+        final boolean backVisible = com.qinghe.music163pro.util.WatchBackButton
                 .isBackButtonVisible(this);
-        int start;
-        if (backVisible) {
-            int reserved = com.qinghe.music163pro.util.WatchBackButton
-                    .getReservedStartPadding(this);       // 按钮宽 + 两个外边距
-            int size = com.qinghe.music163pro.util.WatchBackButton
-                    .getBackButtonSize(this);             // 按钮本体宽
-            int margin = Math.max(0, (reserved - size) / 2);
-            // 根布局自己有 6dp 左内边距，输入框左缘 = 根内边距 + paddingStart，
-            // 减掉它才是按钮右缘的真实位置
-            int rootPadStart = 0;
-            if (searchBar.getParent() instanceof View) {
-                rootPadStart = ((View) searchBar.getParent()).getPaddingStart();
-            }
-            start = Math.max(0, size + margin - rootPadStart);
-        } else {
-            start = 0;
-        }
-        searchBar.setPadding(start, searchBar.getPaddingTop(),
-                searchBar.getPaddingEnd(), searchBar.getPaddingBottom());
 
         if (etSearch != null) {
             // 只有「没有返回按钮」时才显示放大镜：按钮会在它上面
             etSearch.setCompoundDrawablesRelativeWithIntrinsicBounds(
                     backVisible ? 0 : R.drawable.ic_search, 0, 0, 0);
         }
+
+        int rootPadStart = 0;
+        int rootPadTop = 0;
+        if (searchBar.getParent() instanceof View) {
+            rootPadStart = ((View) searchBar.getParent()).getPaddingStart();
+            rootPadTop = ((View) searchBar.getParent()).getPaddingTop();
+        }
+        if (!backVisible) {
+            // 输入框顶到屏幕左边
+            searchBar.setPadding(0, searchBar.getPaddingTop(),
+                    searchBar.getPaddingEnd(), searchBar.getPaddingBottom());
+            return;
+        }
+
+        // 2026-12-06：返回按钮缩到**和输入栏同高、同顶对齐**（不再反过来把栏/按钮撑高）。
+        // 栏高直接取输入框的固定高度（px），不必等一次布局，避免首帧出现大按钮压住输入框。
+        int barHeight = 0;
+        if (etSearch != null && etSearch.getLayoutParams() != null) {
+            barHeight = etSearch.getLayoutParams().height;
+        }
+        if (barHeight <= 0) {
+            barHeight = dpToPx(34);
+        }
+        // 按钮外边距：reserved = 按钮宽 + 2×外边距
+        int reserved = com.qinghe.music163pro.util.WatchBackButton.getReservedStartPadding(this);
+        int baseSize = com.qinghe.music163pro.util.WatchBackButton.getBackButtonSize(this);
+        int margin = Math.max(0, (reserved - baseSize) / 2);
+
+        // 输入框左缘 = 根内边距 + paddingStart，要落在「按钮左外边距 + 按钮宽」的位置
+        searchBar.setPadding(Math.max(0, margin + barHeight - rootPadStart),
+                searchBar.getPaddingTop(), searchBar.getPaddingEnd(), searchBar.getPaddingBottom());
+
+        com.qinghe.music163pro.util.WatchBackButton.resizeForActivity(
+                this, barHeight, rootPadTop);
     }
 
     @Override

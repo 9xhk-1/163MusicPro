@@ -622,6 +622,40 @@ public final class WatchBackButton {
         content.addView(button);
     }
 
+    /**
+     * 页面级定制：把已挂载的返回按钮改成指定边长，并对齐到指定纵向位置（单位 px）。
+     *
+     * <p>用于「页面上方有一条固定高度的输入栏 / 标题行」的场景 —— 与其把那条栏撑高去
+     * 迁就 48dp 的按钮，不如把按钮缩到与栏同高、同顶对齐，视觉上是一条线。</p>
+     *
+     * @param sizePx  按钮边长（正方形），≤0 表示不改尺寸
+     * @param topPx   按钮距内容区顶部的距离，传负数表示保持默认外边距
+     */
+    public static void resizeForActivity(Activity activity, int sizePx, int topPx) {
+        if (activity == null) {
+            return;
+        }
+        FrameLayout content = activity.findViewById(android.R.id.content);
+        if (content == null) {
+            return;
+        }
+        View button = content.findViewWithTag(VIEW_TAG);
+        if (button == null || !(button.getLayoutParams() instanceof FrameLayout.LayoutParams)) {
+            return;
+        }
+        FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) button.getLayoutParams();
+        int margin = buttonMargin(activity);
+        if (sizePx > 0) {
+            lp.width = sizePx;
+            lp.height = sizePx;
+            int padding = Math.max(0, Math.round((sizePx - sizePx * GLYPH_RATIO) / 2f));
+            button.setPadding(padding, padding, padding, padding);
+        }
+        lp.leftMargin = margin;
+        lp.topMargin = topPx >= 0 ? topPx : margin;
+        button.setLayoutParams(lp);
+    }
+
     private static int dp(Context context, int value) {
         float density = context.getResources().getDisplayMetrics().density;
         if (density <= 0f) {

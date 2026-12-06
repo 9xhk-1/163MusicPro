@@ -45,7 +45,7 @@
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_search"
             android:layout_width="44dp"
-            android:layout_height="34dp"
+            android:layout_height="30dp"
             android:layout_marginStart="3dp"
             android:paddingStart="0dp"
             android:paddingEnd="0dp"
@@ -53,7 +53,7 @@
             android:text="@string/search"
             android:textSize="11sp"
             android:textAllCaps="false"
-            android:minHeight="34dp"
+            android:minHeight="30dp"
             style="@style/Widget.App.Button" />
     </LinearLayout>
 
