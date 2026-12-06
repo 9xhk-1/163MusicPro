@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  主播放键的底（2026-12-07 M3E）：实心主色圆。
+  原来三个键都是同尺寸的灰图标，播放键只能靠「稍大一点 + alpha 1.0」区分，
+  在深色表盘上几乎看不出是主操作；现在按 M3 的 FAB / 主按钮口径给它一个实心圆，
+  字形用 colorOnPrimary（深色）反白，一眼就是「按这里」。
+-->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="oval">
+    <solid android:color="?attr/colorPrimary" />
+</shape>

@@ -274,38 +274,66 @@
             android:gravity="center"
             android:orientation="horizontal">
 
-            <ImageView
-                android:id="@+id/btn_prev"
+            <!--
+              2026-12-07 M3E：两排按钮仍是「等宽三等分」（低 dpi 下上下要对齐同一组横坐标），
+              但每个键各自套一层固定尺寸的 FrameLayout —— ImageView 直接当按钮会被 weight
+              拉成横椭圆。播放键用实心主色圆（主操作），其余只加圆形涟漪。
+            -->
+            <FrameLayout
                 android:layout_width="0dp"
                 android:layout_height="40dp"
-                android:layout_weight="1"
-                android:padding="10dp"
-                android:src="@drawable/ic_skip_previous"
-                android:alpha="0.87"
-                android:clickable="true"
-                android:focusable="true" />
+                android:layout_weight="1">
 
-            <ImageView
-                android:id="@+id/btn_play"
-                android:layout_width="0dp"
-                android:layout_height="40dp"
-                android:layout_weight="1"
-                android:padding="8dp"
-                android:src="@drawable/ic_play_arrow"
-                android:alpha="1.0"
-                android:clickable="true"
-                android:focusable="true" />
+                <ImageView
+                    android:id="@+id/btn_prev"
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/bg_icon_circle_ripple"
+                    android:padding="9dp"
+                    android:src="@drawable/ic_skip_previous"
+                    android:tint="?attr/colorOnSurface"
+                    android:alpha="0.87"
+                    android:clickable="true"
+                    android:focusable="true" />
+            </FrameLayout>
 
-            <ImageView
-                android:id="@+id/btn_next"
+            <FrameLayout
                 android:layout_width="0dp"
                 android:layout_height="40dp"
-                android:layout_weight="1"
-                android:padding="10dp"
-                android:src="@drawable/ic_skip_next"
-                android:alpha="0.87"
-                android:clickable="true"
-                android:focusable="true" />
+                android:layout_weight="1">
+
+                <ImageView
+                    android:id="@+id/btn_play"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/bg_play_circle"
+                    android:padding="9dp"
+                    android:src="@drawable/ic_play_arrow"
+                    android:tint="?attr/colorOnPrimary"
+                    android:clickable="true"
+                    android:focusable="true" />
+            </FrameLayout>
+
+            <FrameLayout
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_weight="1">
+
+                <ImageView
+                    android:id="@+id/btn_next"
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/bg_icon_circle_ripple"
+                    android:padding="9dp"
+                    android:src="@drawable/ic_skip_next"
+                    android:tint="?attr/colorOnSurface"
+                    android:alpha="0.87"
+                    android:clickable="true"
+                    android:focusable="true" />
+            </FrameLayout>
         </LinearLayout>
 
         <!-- Volume / function controls row -->
@@ -322,16 +350,24 @@
               M1：原来左右两个音量键（btn_vol_down / btn_vol_up）**合并为这一个入口**，
               点击弹出**可拖拽/可点击**的音量条（MainActivity#showVolumeIndicator）。
             -->
-            <ImageView
-                android:id="@+id/btn_volume"
+            <FrameLayout
                 android:layout_width="0dp"
                 android:layout_height="34dp"
-                android:layout_weight="1"
-                android:padding="8dp"
-                android:src="@drawable/ic_volume_up"
-                android:alpha="0.6"
-                android:clickable="true"
-                android:focusable="true" />
+                android:layout_weight="1">
+
+                <ImageView
+                    android:id="@+id/btn_volume"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/bg_icon_circle_ripple"
+                    android:padding="7dp"
+                    android:src="@drawable/ic_volume_up"
+                    android:tint="?attr/colorOnSurfaceVariant"
+                    android:alpha="0.87"
+                    android:clickable="true"
+                    android:focusable="true" />
+            </FrameLayout>
 
             <!--
               需求方 2026-10-17：**播放选项（⋯）与播放模式的位置互换** ——
@@ -340,31 +376,47 @@
             <!--
               菜单（⋯）：保留原 id `btn_favorite`，避免牵连其它引用
             -->
-            <ImageView
-                android:id="@+id/btn_favorite"
+            <FrameLayout
                 android:layout_width="0dp"
                 android:layout_height="34dp"
-                android:layout_weight="1"
-                android:padding="8dp"
-                android:src="@drawable/ic_more_horiz"
-                android:clickable="true"
-                android:focusable="true" />
+                android:layout_weight="1">
+
+                <ImageView
+                    android:id="@+id/btn_favorite"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/bg_icon_circle_ripple"
+                    android:padding="7dp"
+                    android:src="@drawable/ic_more_horiz"
+                    android:tint="?attr/colorOnSurface"
+                    android:clickable="true"
+                    android:focusable="true" />
+            </FrameLayout>
 
             <!--
               播放模式切换：单曲循环 / 列表循环 / 随机播放。
               图标随当前模式变化（见 MainActivity#updatePlayModeIcon），点击循环切换。
               —— 对应参考图底部中间那个箭头图标（**不是分享**）。
             -->
-            <ImageView
-                android:id="@+id/btn_play_mode"
+            <FrameLayout
                 android:layout_width="0dp"
                 android:layout_height="34dp"
-                android:layout_weight="1"
-                android:padding="8dp"
-                android:src="@drawable/ic_repeat"
-                android:alpha="0.85"
-                android:clickable="true"
-                android:focusable="true" />
+                android:layout_weight="1">
+
+                <ImageView
+                    android:id="@+id/btn_play_mode"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/bg_icon_circle_ripple"
+                    android:padding="7dp"
+                    android:src="@drawable/ic_repeat"
+                    android:tint="?attr/colorPrimary"
+                    android:alpha="0.87"
+                    android:clickable="true"
+                    android:focusable="true" />
+            </FrameLayout>
         </LinearLayout>
     </LinearLayout>
 </RelativeLayout>
