@@ -11,8 +11,8 @@ android {
         applicationId "com.qinghe.music163pro"
         minSdk 23
         targetSdk 27 
-        versionCode 46
-        versionName "20261128"
+        versionCode 47
+        versionName "20261207"
     }
 
     signingConfigs {
