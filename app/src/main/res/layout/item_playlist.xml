@@ -1,18 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
+    android:layout_height="56dp"
     android:orientation="horizontal"
     android:gravity="center_vertical"
     android:background="@drawable/bg_card_row"
-    android:layout_marginStart="6dp"
-    android:layout_marginEnd="6dp"
-    android:layout_marginTop="2dp"
-    android:layout_marginBottom="2dp"
     android:paddingStart="10dp"
     android:paddingEnd="10dp"
-    android:paddingTop="6dp"
-    android:paddingBottom="6dp">
+    android:paddingTop="8dp"
+    android:paddingBottom="8dp">
 
     <!-- 2026-11-29 设计一致性：封面/内边距/行距对齐歌曲行（item_song），
          原来 40dp 封面 + 6dp 内边距让歌单卡片比歌曲卡片「胖一圈」，

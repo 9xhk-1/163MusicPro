@@ -124,12 +124,19 @@ public final class NetworkImageLoader {
         imageView.setTag(imageUrl);
         imageView.setImageDrawable(null);
         if (imageUrl == null || imageUrl.trim().isEmpty()) {
-            // 需求 2026-11-21 任务 4：没有封面 URL 时直接用「默认封面」，否则这里 return 会永远是黑块
+            // 需求 2026-11-21 任务 4：没有封面 URL 时直接用「默认封面」；
+            // 2026-12-07：连默认封面都没设置时，也别留一个黑窟窿 —— 用占位底（底色 + 居中音符）
             Bitmap dc = DefaultCover.load(imageView.getContext());
             if (dc != null) {
                 imageView.setImageBitmap(dc);
+                return;
             }
+            imageView.setImageDrawable(null);
+            imageView.setBackgroundResource(com.qinghe.music163pro.R.drawable.bg_cover_placeholder);
             return;
+        }
+        if (imageView.getBackground() != null) {
+            imageView.setBackgroundResource(com.qinghe.music163pro.R.drawable.bg_cover_rounded);
         }
         Bitmap cached = MEMORY_CACHE.get(imageUrl);
         if (cached != null) {

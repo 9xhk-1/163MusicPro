@@ -4,6 +4,10 @@
 
   2026-12-06：参考 M3E 音乐库——标题左对齐，顶栏右侧两个按钮（A-Z / ☰），
   原来的信息行并入标题文本（「音乐库 · N 首」），不再单独占一行。
+
+  2026-12-07：左右不再留 6dp 页边距 —— 列表卡片的左右边距由卡片底
+  (bg_card_row 的 1dp inset) 决定，页边距会把它叠成 7dp，卡片看着离屏幕边太远。
+  标题栏和顶栏按钮的圆角避让由 WatchBackButton.applySingleRowTitleBarInset 负责，不依赖这层 padding。
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -11,7 +15,8 @@
     android:layout_height="match_parent"
     android:background="@color/bg_dark"
     android:orientation="vertical"
-    android:padding="6dp">
+    android:paddingTop="6dp"
+    android:paddingBottom="6dp">
 
     <LinearLayout
         android:id="@+id/layout_downloads_title_bar"

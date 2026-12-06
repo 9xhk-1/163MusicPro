@@ -25,7 +25,6 @@
             android:id="@+id/tv_favorites_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="22dp"
             android:layout_weight="1"
             android:ellipsize="end"
             android:gravity="start|center_vertical"
