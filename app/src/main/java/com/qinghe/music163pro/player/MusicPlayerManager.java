@@ -736,6 +736,14 @@ public class MusicPlayerManager {
     }
 
     public void resume() {
+        // 防误触 P0 修复（2026-12-07）：resume 之前一直漏检防误触——
+        // 「耳机播放 → 暂停 → 断开蓝牙 → 点播放」会从这里绕过 guard 直接外放。
+        // play()/playLocalFile()/playCurrent() 都已挡住，唯独这个入口漏了。
+        // 播放按钮（MainActivity）、识别页、通知栏/线控（MusicPlaybackService）
+        // 全部收敛到本方法，挡这里等于全挡住。
+        if (blockedByMistouchGuard()) {
+            return;
+        }
         cancelPendingSleepStopOnManualAction();
         if (usingExoPlayer && exoPlayer != null) {
             exoPlayer.play();
