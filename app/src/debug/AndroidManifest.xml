@@ -61,5 +61,9 @@
             android:name=".activity.MyPlaylistsActivity"
             android:exported="true"
             tools:replace="android:exported" />
+        <activity
+            android:name=".activity.EditMoreActivity"
+            android:exported="true"
+            tools:replace="android:exported" />
     </application>
 </manifest>

@@ -30,6 +30,9 @@ public class EditMoreActivity extends BaseWatchActivity {
     private final Map<String, String> itemLabels = new LinkedHashMap<>();
     private SharedPreferences prefs;
     private LinearLayout enabledContainer;
+    /** 「页面样式」两个选项（磁贴 / 列表），切换后要刷新高亮。 */
+    private TextView styleTileChip;
+    private TextView styleListChip;
     private LinearLayout disabledContainer;
     private final List<String> enabledKeys = new ArrayList<>();
 
@@ -85,12 +88,74 @@ public class EditMoreActivity extends BaseWatchActivity {
         disabledContainer = new LinearLayout(this);
         disabledContainer.setOrientation(LinearLayout.VERTICAL);
 
+        root.addView(makeSectionTitle("页面样式"));
+        root.addView(makeStyleSelector());
+
         root.addView(makeSectionTitle("已加入（长按拖动排序）"));
         root.addView(enabledContainer);
         root.addView(makeSectionTitle("未加入（点击添加）"));
         root.addView(disabledContainer);
 
         rebuild();
+    }
+
+    /**
+     * 「更多」页的呈现方式选择（2026-12-07）：磁贴 / M3E 列表。
+     *
+     * <p>磁贴一屏放得下 9~12 个入口、标签只有 4 个字；列表能显示完整名称、一行一个。
+     * 两种共用同一份显隐与排序，切换只改渲染。</p>
+     */
+    private View makeStyleSelector() {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setLayoutParams(new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, px(36)));
+        int gap = px(4);
+        styleTileChip = makeStyleChip("磁贴", false);
+        styleListChip = makeStyleChip("列表", true);
+        LinearLayout.LayoutParams lp1 = new LinearLayout.LayoutParams(0,
+                LinearLayout.LayoutParams.MATCH_PARENT, 1f);
+        lp1.setMarginEnd(gap / 2);
+        row.addView(styleTileChip, lp1);
+        LinearLayout.LayoutParams lp2 = new LinearLayout.LayoutParams(0,
+                LinearLayout.LayoutParams.MATCH_PARENT, 1f);
+        lp2.setMarginStart(gap / 2);
+        row.addView(styleListChip, lp2);
+        updateStyleChips();
+        return row;
+    }
+
+    private TextView makeStyleChip(String text, final boolean listMode) {
+        TextView tv = new TextView(this);
+        tv.setText(text);
+        tv.setGravity(android.view.Gravity.CENTER);
+        tv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 13);
+        tv.setBackgroundResource(com.qinghe.music163pro.R.drawable.bg_selectable_rounded);
+        tv.setClickable(true);
+        tv.setFocusable(true);
+        tv.setOnClickListener(v -> {
+            MoreMenuPreferences.setListView(this, listMode);
+            updateStyleChips();
+        });
+        return tv;
+    }
+
+    private void updateStyleChips() {
+        boolean listMode = MoreMenuPreferences.isListView(this);
+        if (styleTileChip != null) {
+            styleTileChip.setTextColor(listMode
+                    ? com.qinghe.music163pro.util.ThemeManager.onSurfaceVariant(this)
+                    : com.qinghe.music163pro.util.ThemeManager.accentColor(this));
+            styleTileChip.setTypeface(null, listMode
+                    ? android.graphics.Typeface.NORMAL : android.graphics.Typeface.BOLD);
+        }
+        if (styleListChip != null) {
+            styleListChip.setTextColor(listMode
+                    ? com.qinghe.music163pro.util.ThemeManager.accentColor(this)
+                    : com.qinghe.music163pro.util.ThemeManager.onSurfaceVariant(this));
+            styleListChip.setTypeface(null, listMode
+                    ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
+        }
     }
 
     private View makeSectionTitle(String label) {

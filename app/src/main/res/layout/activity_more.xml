@@ -28,6 +28,15 @@
     android:layout_weight="1"
     android:fillViewport="true">
 
+    <!-- 2026-12-07：M3E 列表形态与磁贴共用同一份显隐/排序偏好，由 MoreActivity#buildListRows()
+         在切换时从磁贴克隆生成；两者只能有一个可见。 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+
+
         <GridLayout
         android:id="@+id/layout_more_grid"
         android:layout_width="match_parent"
@@ -536,5 +545,14 @@
             </LinearLayout>
 
         </GridLayout>
-    </ScrollView>
+            <LinearLayout
+            android:id="@+id/layout_more_list"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="2dp"
+            android:visibility="gone" />
+    </LinearLayout>
+
+</ScrollView>
 </LinearLayout>

@@ -33,6 +33,27 @@ public final class MoreMenuPreferences {
     /** 2026-11-28：打开链接页入口，默认隐藏（高级功能，需在「编辑更多页面」里开启）。 */
     public static final String KEY_OPEN_LINK = "more_show_open_link";
 
+    /**
+     * 「更多」页的呈现方式（2026-12-07）：默认磁贴，可切到 M3E 列表。
+     *
+     * <p>磁贴一屏只放得下 9~12 个入口，而且标签只有 4 个字；列表形态能显示完整名称、
+     * 一行一个，适合入口多或视力不便的场景。两种都用同一份显隐/排序偏好。</p>
+     */
+    public static final String KEY_VIEW_MODE = "more_view_mode";
+    public static final String VIEW_MODE_TILE = "tile";
+    public static final String VIEW_MODE_LIST = "list";
+
+    /** 当前是否用列表形态（默认磁贴）。 */
+    public static boolean isListView(Context context) {
+        return VIEW_MODE_LIST.equals(getPrefs(context).getString(KEY_VIEW_MODE, VIEW_MODE_TILE));
+    }
+
+    public static void setListView(Context context, boolean listView) {
+        getPrefs(context).edit()
+                .putString(KEY_VIEW_MODE, listView ? VIEW_MODE_LIST : VIEW_MODE_TILE)
+                .apply();
+    }
+
     /** 默认关闭的项（默认隐藏）。 */
     private static final List<String> DEFAULT_OFF_KEYS = Collections.unmodifiableList(
             Collections.singletonList(KEY_OPEN_LINK));

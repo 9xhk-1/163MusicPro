@@ -65,6 +65,9 @@ public class MoreActivity extends BaseWatchActivity {
     private View btnOpenLink;
     private GestureDetector gestureDetector;
     private SharedPreferences prefs;
+    /** 磁贴容器（三列）与列表容器（一行一个），由「编辑更多页面」里的样式开关决定显示哪个。 */
+    private android.view.ViewGroup moreGrid;
+    private android.widget.LinearLayout moreList;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -101,6 +104,9 @@ public class MoreActivity extends BaseWatchActivity {
         btnPersonalFM = findViewById(R.id.btn_menu_personal_fm);
         btnLogin = findViewById(R.id.btn_menu_login);
         btnSettings = findViewById(R.id.btn_menu_settings);
+
+        moreGrid = findViewById(R.id.layout_more_grid);
+        moreList = findViewById(R.id.layout_more_list);
 
         // 本机音乐：本地播放模式下的主入口，直接落到「本地音乐管理」的本地页（左右滑可切下载）
         if (btnLocalMusic != null) {
@@ -251,8 +257,112 @@ public class MoreActivity extends BaseWatchActivity {
         applyVisibility(btnOpenLink, MoreMenuPreferences.KEY_OPEN_LINK, false);
         applyMenuOrder();
         applyM3eTileStyle();
+        applyMoreViewMode();
     }
 
+
+    /**
+     * 按「编辑更多页面」里选的样式渲染：磁贴（默认）或 M3E 列表（2026-12-07）。
+     *
+     * <p>两种形态共用同一份显隐与排序 —— 列表行是从磁贴视图里「克隆」出来的
+     * （图标、文字、点击都取自同一个磁贴），所以不用维护第二张菜单表。</p>
+     */
+    private void applyMoreViewMode() {
+        if (moreGrid == null || moreList == null) {
+            return;
+        }
+        boolean listView = MoreMenuPreferences.isListView(this);
+        moreGrid.setVisibility(listView ? View.GONE : View.VISIBLE);
+        moreList.setVisibility(listView ? View.VISIBLE : View.GONE);
+        if (listView) {
+            buildListRows();
+        }
+    }
+
+    /** 把当前可见的磁贴逐个克隆成 M3E 列表行（圆底图标 + 名称 + 箭头）。 */
+    private void buildListRows() {
+        moreList.removeAllViews();
+        if (moreGrid == null) {
+            return;
+        }
+        for (int i = 0; i < moreGrid.getChildCount(); i++) {
+            View tile = moreGrid.getChildAt(i);
+            if (!(tile instanceof android.view.ViewGroup) || tile.getVisibility() != View.VISIBLE) {
+                continue;
+            }
+            android.view.ViewGroup group = (android.view.ViewGroup) tile;
+            android.widget.TextView label = null;
+            android.widget.ImageView icon = null;
+            for (int j = 0; j < group.getChildCount(); j++) {
+                View child = group.getChildAt(j);
+                if (label == null && child instanceof android.widget.TextView) {
+                    label = (android.widget.TextView) child;
+                } else if (icon == null && child instanceof android.widget.ImageView) {
+                    icon = (android.widget.ImageView) child;
+                }
+            }
+            moreList.addView(createListRow(label, icon, tile));
+        }
+    }
+
+    /** 单个列表行：圆底图标 + 名称（可完整显示）+ 尾部箭头，点击转给原磁贴。 */
+    private View createListRow(android.widget.TextView label, android.widget.ImageView icon,
+                               final View tile) {
+        int accent = com.qinghe.music163pro.util.ThemeManager.accentColor(this);
+        android.widget.LinearLayout row = new android.widget.LinearLayout(this);
+        row.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+        row.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        row.setMinimumHeight(dpToPx(52));
+        row.setPadding(dpToPx(12), dpToPx(6), dpToPx(10), dpToPx(6));
+        row.setBackgroundResource(com.qinghe.music163pro.R.drawable.bg_card_row);
+        android.widget.LinearLayout.LayoutParams lp = new android.widget.LinearLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = dpToPx(4);
+        row.setLayoutParams(lp);
+        row.setClickable(true);
+        row.setFocusable(true);
+        row.setOnClickListener(v -> tile.performClick());
+
+        android.widget.FrameLayout circle = new android.widget.FrameLayout(this);
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+        bg.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+        bg.setColor(com.qinghe.music163pro.util.UiKit.withAlpha(accent, 0x2E));
+        circle.setBackground(bg);
+        circle.setLayoutParams(new android.widget.LinearLayout.LayoutParams(dpToPx(32), dpToPx(32)));
+        android.widget.ImageView glyph = new android.widget.ImageView(this);
+        android.widget.FrameLayout.LayoutParams glp = new android.widget.FrameLayout.LayoutParams(
+                dpToPx(18), dpToPx(18));
+        glp.gravity = android.view.Gravity.CENTER;
+        glyph.setLayoutParams(glp);
+        if (icon != null && icon.getDrawable() != null) {
+            glyph.setImageDrawable(icon.getDrawable().mutate());
+        }
+        glyph.setImageTintList(android.content.res.ColorStateList.valueOf(accent));
+        circle.addView(glyph);
+        row.addView(circle);
+
+        android.widget.TextView title = new android.widget.TextView(this);
+        title.setText(label != null ? label.getText() : "");
+        title.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurface(this));
+        title.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 14);
+        title.setSingleLine(true);
+        title.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        android.widget.LinearLayout.LayoutParams tlp = new android.widget.LinearLayout.LayoutParams(
+                0, android.view.ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        tlp.setMarginStart(dpToPx(10));
+        row.addView(title, tlp);
+
+        android.widget.ImageView chevron = new android.widget.ImageView(this);
+        chevron.setLayoutParams(new android.widget.LinearLayout.LayoutParams(dpToPx(16), dpToPx(16)));
+        chevron.setImageResource(com.qinghe.music163pro.R.drawable.ic_arrow_back);
+        chevron.setRotation(180f);
+        chevron.setImageAlpha(0x66);
+        chevron.setImageTintList(android.content.res.ColorStateList.valueOf(
+                com.qinghe.music163pro.util.ThemeManager.onSurfaceVariant(this)));
+        row.addView(chevron);
+        return row;
+    }
 
     /**
      * 2026-12-06：参考 M3E「更多」页，把纵向菜单行改造成三列磁贴。
