@@ -125,8 +125,10 @@ public class LanSendActivity extends BaseWatchActivity {
     private LinearLayout addRow(LinearLayout root, String title, String sub) {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.VERTICAL);
-        row.setPadding(dpToPx(14), dpToPx(9), dpToPx(14), dpToPx(9));
+        // bg_card_tile 是 InsetDrawable：必须先设背景再补 padding（否则 padding 被
+        // drawable 的 inset 6dp/3dp 覆盖）
         row.setBackgroundResource(R.drawable.bg_card_tile);
+        row.setPadding(dpToPx(14), dpToPx(9), dpToPx(14), dpToPx(9));
         row.setClickable(true);
         row.setFocusable(true);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(

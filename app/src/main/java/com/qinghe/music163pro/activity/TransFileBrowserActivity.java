@@ -220,8 +220,10 @@ public class TransFileBrowserActivity extends BaseWatchActivity {
     private View buildRow(File f) {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.VERTICAL);
-        row.setPadding(dpToPx(12), dpToPx(8), dpToPx(12), dpToPx(8));
+        // bg_card_tile 是 InsetDrawable：必须先设背景再补 padding（否则 padding 被
+        // drawable 的 inset 6dp/3dp 覆盖）
         row.setBackgroundResource(R.drawable.bg_card_tile);
+        row.setPadding(dpToPx(12), dpToPx(8), dpToPx(12), dpToPx(8));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lp.bottomMargin = dpToPx(4);

@@ -279,9 +279,11 @@ titleParams.addRule(android.widget.RelativeLayout.ALIGN_PARENT_START);
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(px(16), px(9), px(16), px(9));
         row.setMinimumHeight(px(48));
+        // bg_card_tile 是 InsetDrawable：必须先设背景再补 padding（否则 padding 被
+        // drawable 的 inset 6dp/3dp 覆盖）
         row.setBackgroundResource(R.drawable.bg_card_tile);
+        row.setPadding(px(16), px(9), px(16), px(9));
         row.setClickable(true);
         row.setFocusable(true);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(

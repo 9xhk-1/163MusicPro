@@ -593,8 +593,11 @@ public class SettingsPageActivity extends BaseWatchActivity {
 
     private void buildAbout() {
         addSection("应用");
-        addRow("检测更新", "检查是否有新版本", () ->
-                startActivity(new Intent(this, UpdateActivity.class)));
+        // 2026-12-07 修「点检测更新永远提示发现新版本」：这里原来直接跳 UpdateActivity
+        //（页面标题就是「发现新版本」），根本没做版本比较。改为先拉清单、用
+        // UpdateChecker.VersionInfo.isLatest()（版本名日期码比较）判定，
+        // 已是最新就 Toast，确实有新版才进更新页（与旧设置页 checkUpdateManually 同一套逻辑）。
+        addRow("检测更新", "检查是否有新版本", this::checkUpdateManually);
         // 2026-11-29：「更新方式」已移到「数据与工具」页，这里是关于页不再重复。
         addRow("帮助", "使用说明", () ->
                 startActivity(new Intent(this, HelpActivity.class)));
@@ -602,6 +605,42 @@ public class SettingsPageActivity extends BaseWatchActivity {
                 startActivity(new Intent(this, AboutActivity.class)));
         addRow("开源信息", "第三方库许可", () ->
                 startActivity(new Intent(this, OpenSourceActivity.class)));
+    }
+
+    /** 手动检测更新：先比版本再决定进更新页还是提示已最新（修复 2026-12-07）。 */
+    private void checkUpdateManually() {
+        com.qinghe.music163pro.util.UiKit.toast(this, "正在检测更新...");
+        com.qinghe.music163pro.util.UpdateChecker.checkVersionInfo(this,
+                new com.qinghe.music163pro.util.UpdateChecker.VersionCheckCallback() {
+                    @Override
+                    public void onResult(com.qinghe.music163pro.util.UpdateChecker.VersionInfo info) {
+                        if (isFinishing() || isDestroyed()) {
+                            return;
+                        }
+                        if (info.isLatest()) {
+                            com.qinghe.music163pro.util.UiKit.toast(
+                                    SettingsPageActivity.this, "当前已是最新版本");
+                        } else {
+                            Intent intent = new Intent(SettingsPageActivity.this,
+                                    UpdateActivity.class);
+                            if (info.getVersionName() != null
+                                    && !info.getVersionName().trim().isEmpty()) {
+                                intent.putExtra("target_version_name",
+                                        info.getVersionName().trim());
+                            }
+                            startActivity(intent);
+                        }
+                    }
+
+                    @Override
+                    public void onError(String error) {
+                        if (isFinishing() || isDestroyed()) {
+                            return;
+                        }
+                        com.qinghe.music163pro.util.UiKit.toast(
+                                SettingsPageActivity.this, "检测失败: " + error);
+                    }
+                });
     }
 
     /** 读当前更新策略对应的说明文字。 */

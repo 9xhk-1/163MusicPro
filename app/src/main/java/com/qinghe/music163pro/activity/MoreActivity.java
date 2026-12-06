@@ -313,10 +313,13 @@ public class MoreActivity extends BaseWatchActivity {
         row.setOrientation(android.widget.LinearLayout.HORIZONTAL);
         row.setGravity(android.view.Gravity.CENTER_VERTICAL);
         row.setMinimumHeight(dpToPx(52));
+        // bg_card_row 是 InsetDrawable（左右 1dp / 上下 3dp）：setBackgroundResource 会把
+        // 视图 padding 重置成 drawable 自己的 inset。必须**先设背景、再补 padding**，
+        // 否则下面的 10dp 左边距被吃掉，图标圆贴着卡片左边缘（2026-12-07 实机截图实测）。
+        row.setBackgroundResource(com.qinghe.music163pro.R.drawable.bg_card_row);
         // 圆底图标 32dp 居中在 52dp 行里 => 上下各 10dp；左侧留同样的 10dp，
         // 让图标与行边的距离在上下左右三个方向一致（原来左 12 上 6，图标贴着左边）
         row.setPadding(dpToPx(10), dpToPx(6), dpToPx(10), dpToPx(6));
-        row.setBackgroundResource(com.qinghe.music163pro.R.drawable.bg_card_row);
         android.widget.LinearLayout.LayoutParams lp = new android.widget.LinearLayout.LayoutParams(
                 android.view.ViewGroup.LayoutParams.MATCH_PARENT,
                 android.view.ViewGroup.LayoutParams.WRAP_CONTENT);

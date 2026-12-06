@@ -202,6 +202,14 @@ public class LocalMusicFragment extends Fragment {
                     boolean playing = isPlayingSong(song);
                     row.setBackgroundResource(playing
                             ? R.drawable.bg_card_row_active : R.drawable.bg_card_row);
+                    // bg_card_row(_active) 是 InsetDrawable（左右 1dp / 上下 3dp）：
+                    // setBackgroundResource 会把视图 padding 重置成 drawable 自己的 inset，
+                    // 把 item_song.xml 的 paddingStart=8 / end=10 / 上下=8 全部吃掉
+                    // （2026-12-07 实测封面贴左边缘）。设完背景必须把 padding 补回来，
+                    // 数值与 item_song.xml 保持一致。
+                    float d = row.getResources().getDisplayMetrics().density;
+                    row.setPadding((int) (8 * d + 0.5f), (int) (8 * d + 0.5f),
+                            (int) (10 * d + 0.5f), (int) (8 * d + 0.5f));
                     if (tvName != null) {
                         tvName.setTextColor(playing ? rowAccentColor : rowNormalColor);
                     }
