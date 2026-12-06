@@ -16,7 +16,7 @@
         android:maxLines="2"
         android:ellipsize="end"
         android:textColor="?attr/colorOnSurface"
-        android:textSize="@dimen/watch_text_body" />
+        android:textSize="13sp" />
 
     <TextView
         android:id="@+id/tv_help_hint"
@@ -24,6 +24,6 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="2dp"
         android:textColor="?attr/colorOnSurfaceVariant"
-        android:textSize="@dimen/watch_text_caption" />
+        android:textSize="10.5sp" />
 
 </LinearLayout>

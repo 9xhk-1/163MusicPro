@@ -24,15 +24,14 @@
         android:layout_weight="1"
         android:orientation="vertical">
 
-        <com.qinghe.music163pro.util.MarqueeTextView
+        <TextView
             android:id="@+id/tv_cloud_name"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:ellipsize="marquee"
-                android:marqueeRepeatLimit="marquee_forever"
+            android:ellipsize="end"
             android:singleLine="true"
             android:textColor="?attr/colorOnSurface"
-            android:textSize="@dimen/watch_text_body" />
+            android:textSize="13sp" />
 
         <TextView
             android:id="@+id/tv_cloud_detail"
@@ -41,7 +40,7 @@
             android:ellipsize="end"
             android:singleLine="true"
             android:textColor="?attr/colorOnSurfaceVariant"
-            android:textSize="@dimen/watch_text_caption" />
+            android:textSize="10.5sp" />
     </LinearLayout>
 
 </LinearLayout>

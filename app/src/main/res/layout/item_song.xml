@@ -52,13 +52,12 @@
                 android:textStyle="bold"
                 android:visibility="gone" />
 
-            <com.qinghe.music163pro.util.MarqueeTextView
+            <TextView
                 android:id="@+id/tv_item_name"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:ellipsize="marquee"
-                android:marqueeRepeatLimit="marquee_forever"
+                android:ellipsize="end"
                 android:singleLine="true"
                 android:textColor="?attr/colorOnSurface"
                 android:textSize="13sp" />
