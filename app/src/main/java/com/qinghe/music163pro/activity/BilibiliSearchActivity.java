@@ -6,14 +6,11 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.Editable;
-import android.text.InputType;
 import android.text.TextUtils;
 import android.text.TextWatcher;
-import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
-import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -21,6 +18,9 @@ import android.widget.TextView;
 import com.google.android.material.button.MaterialButton;
 import com.qinghe.music163pro.R;
 import com.qinghe.music163pro.api.BilibiliApiHelper;
+import com.qinghe.music163pro.util.BilibiliUi;
+import com.qinghe.music163pro.util.ThemeManager;
+import com.qinghe.music163pro.util.UiKit;
 
 import org.json.JSONArray;
 
@@ -28,10 +28,19 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 听 bili 搜索页（需求 2026-11-21 重做）。
+ * 听 bili 搜索页。
  *
- * <p>对照参考实现补齐了搜索历史、联想词、分页加载和失败重试；
- * 接口层换成 WBI 签名版本（见 {@link BilibiliApiHelper#searchVideos}）。</p>
+ * <p>2026-12-07 二次重构：与「听bilibili」首页统一到 {@link BilibiliUi} 一套构件 ——</p>
+ * <ul>
+ *   <li>标题改为居中单行（左上角返回交给全局浮动按钮），去掉原来 36px 的自绘高栏；</li>
+ *   <li>搜索框从「主色平涂卡片 + 直角输入框 + 一个大按钮」改成<b>一行</b>：
+ *       胶囊输入框（内嵌放大镜）+ 右侧胶囊「搜索」按钮，与主 App 搜索页同构；</li>
+ *   <li>搜索历史 / 联想词从「裸文字列表」改成卡片行（圆角 + 按下反馈），历史行带尾部删除键，
+ *       长按也能删；</li>
+ *   <li>结果行改成 {@link BilibiliUi#videoRow}（圆底播放标记 + 两行标题 + 元信息 + 箭头）。</li>
+ * </ul>
+ *
+ * <p>功能保持原样：300ms 防抖联想、分页加载、失败点状态行重试、历史本地存 30 条。</p>
  */
 public class BilibiliSearchActivity extends BaseWatchActivity {
 
@@ -56,9 +65,11 @@ public class BilibiliSearchActivity extends BaseWatchActivity {
     private boolean loading = false;
     private boolean hasMore = true;
 
+    /** 2026-12-07：改成浮动返回按钮 + 居中标题，不再自绘标题栏。 */
     @Override
     protected boolean shouldShowBackButton() {
-        return false;
+        // 圆屏：返回箭头内联进标题栏（浮动按钮会落在圆外）；方屏仍用全局浮动按钮
+        return !com.qinghe.music163pro.util.BilibiliUi.useInlineBack(this);
     }
 
     @Override
@@ -69,74 +80,32 @@ public class BilibiliSearchActivity extends BaseWatchActivity {
         scrollView.setBackgroundColor(getResources().getColor(R.color.bg_dark));
         scrollView.setFillViewport(true);
 
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(px(10), px(8), px(10), px(10));
-        root.addView(createTitleBar());
+        LinearLayout root = BilibiliUi.page(this);
+        root.addView(BilibiliUi.titleRow(this, "搜索视频"));
 
-        LinearLayout card = new LinearLayout(this);
-        card.setOrientation(LinearLayout.VERTICAL);
-        card.setBackground(com.qinghe.music163pro.util.UiKit.roundedFill(card.getContext(),
-                com.qinghe.music163pro.util.ThemeManager.surfaceContainerHigh(this)));
-        card.setPadding(px(12), px(12), px(12), px(12));
-        root.addView(card);
-
-        TextView label = new TextView(this);
-        label.setText("搜索视频");
-        label.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurfaceVariant(this));
-        label.setTextSize(12);
-        card.addView(label);
-
-        etKeyword = new EditText(this);
-        etKeyword.setLayoutParams(new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, px(42)));
-        ((LinearLayout.LayoutParams) etKeyword.getLayoutParams()).topMargin = px(6);
-        etKeyword.setBackground(com.qinghe.music163pro.util.UiKit.roundedFill(
-                etKeyword.getContext(), getResources().getColor(R.color.bg_dark)));
-        etKeyword.setHint("输入标题、UP主、关键词");
-        etKeyword.setHintTextColor(getResources().getColor(R.color.text_disabled));
-        etKeyword.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurface(this));
-        etKeyword.setTextSize(13);
-        etKeyword.setInputType(InputType.TYPE_CLASS_TEXT);
-        etKeyword.setPadding(px(10), px(6), px(10), px(6));
-        etKeyword.setSingleLine(true);
-        card.addView(etKeyword);
+        // ── 一行搜索：胶囊输入框 + 胶囊按钮 ──
+        etKeyword = BilibiliUi.input(this, "标题 / UP 主");
+        btnSearch = BilibiliUi.primaryButton(this, "搜索");
+        root.addView(BilibiliUi.inputRow(this, etKeyword, btnSearch));
+        btnSearch.setOnClickListener(v -> doSearch());
 
         // 历史 / 联想（互斥显示，共用同一块区域）
-        historyContainer = new LinearLayout(this);
-        historyContainer.setOrientation(LinearLayout.VERTICAL);
-        card.addView(historyContainer);
+        historyContainer = BilibiliUi.listContainer(this);
+        root.addView(historyContainer);
 
-        suggestContainer = new LinearLayout(this);
-        suggestContainer.setOrientation(LinearLayout.VERTICAL);
+        suggestContainer = BilibiliUi.listContainer(this);
         suggestContainer.setVisibility(View.GONE);
-        card.addView(suggestContainer);
+        root.addView(suggestContainer);
 
-        btnSearch = createWatchButton("搜索", false);
-        btnSearch.setLayoutParams(new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        ((LinearLayout.LayoutParams) btnSearch.getLayoutParams()).topMargin = px(8);
-        btnSearch.setOnClickListener(v -> doSearch());
-        card.addView(btnSearch);
-
-        tvStatus = new TextView(this);
-        tvStatus.setLayoutParams(new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        tvStatus.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurfaceVariant(this));
-        tvStatus.setTextSize(11);
-        tvStatus.setPadding(0, px(10), 0, px(4));
-        tvStatus.setVisibility(View.GONE);
+        tvStatus = BilibiliUi.statusLine(this);
         root.addView(tvStatus);
 
-        resultContainer = new LinearLayout(this);
-        resultContainer.setOrientation(LinearLayout.VERTICAL);
+        resultContainer = BilibiliUi.listContainer(this);
         root.addView(resultContainer);
 
-        btnLoadMore = createWatchButton("加载更多", true);
-        btnLoadMore.setLayoutParams(new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        ((LinearLayout.LayoutParams) btnLoadMore.getLayoutParams()).topMargin = px(8);
+        btnLoadMore = BilibiliUi.ghostButton(this, "加载更多");
         btnLoadMore.setVisibility(View.GONE);
+        BilibiliUi.gapAbove(this, btnLoadMore, 8);
         btnLoadMore.setOnClickListener(v -> loadPage(currentKeyword, currentPage + 1, false));
         root.addView(btnLoadMore);
 
@@ -160,7 +129,7 @@ public class BilibiliSearchActivity extends BaseWatchActivity {
                 }
                 historyContainer.setVisibility(View.GONE);
                 handler.postDelayed(() -> {
-                    // 2026-11-21：回调里再比对一次关键词，避免旧请求回来覆盖新输入
+                    // 回调里再比对一次关键词，避免旧请求回来覆盖新输入
                     BilibiliApiHelper.searchSuggestions(text,
                             new BilibiliApiHelper.SuggestionsCallback() {
                                 @Override
@@ -198,7 +167,7 @@ public class BilibiliSearchActivity extends BaseWatchActivity {
     private void doSearch() {
         String keyword = etKeyword.getText().toString().trim();
         if (TextUtils.isEmpty(keyword)) {
-            com.qinghe.music163pro.util.UiKit.toast(this, "请输入搜索关键词");
+            UiKit.toast(this, "请输入搜索关键词");
             return;
         }
         // 相同关键词重复点搜索：不重复请求
@@ -256,7 +225,7 @@ public class BilibiliSearchActivity extends BaseWatchActivity {
                         loading = false;
                         btnSearch.setEnabled(true);
                         btnLoadMore.setEnabled(true);
-                        // 2026-11-21：失败不清空已有结果，页码也不前进（下次点重试同页）
+                        // 失败不清空已有结果，页码也不前进（下次点重试同页）
                         tvStatus.setText("搜索失败：" + message + "（点此重试）");
                         tvStatus.setOnClickListener(v -> {
                             tvStatus.setOnClickListener(null);
@@ -272,8 +241,20 @@ public class BilibiliSearchActivity extends BaseWatchActivity {
     private void renderResults() {
         resultContainer.removeAllViews();
         for (BilibiliApiHelper.BilibiliSearchVideo video : searchResults) {
-            resultContainer.addView(createResultItem(video));
+            String meta = video.bvid
+                    + (TextUtils.isEmpty(video.ownerName) ? "" : " · " + video.ownerName)
+                    + " · " + formatDuration(video.duration);
+            resultContainer.addView(BilibiliUi.videoRow(this, video.title, meta,
+                    () -> openVideo(video)));
         }
+    }
+
+    private void openVideo(BilibiliApiHelper.BilibiliSearchVideo video) {
+        Intent intent = new Intent(this, BilibiliPlaylistActivity.class);
+        intent.putExtra("bvid", video.bvid);
+        intent.putExtra("video_title", video.title);
+        intent.putExtra("owner_name", video.ownerName);
+        startActivity(intent);
     }
 
     // ==================== 历史 ====================
@@ -304,20 +285,17 @@ public class BilibiliSearchActivity extends BaseWatchActivity {
         while (list.size() > HISTORY_LIMIT) {
             list.remove(list.size() - 1);
         }
-        try {
-            JSONArray arr = new JSONArray();
-            for (String s : list) {
-                arr.put(s);
-            }
-            getSharedPreferences(PREFS, MODE_PRIVATE).edit()
-                    .putString(KEY_HISTORY, arr.toString()).apply();
-        } catch (Throwable ignored) {
-        }
+        writeHistory(list);
     }
 
     private void deleteHistory(String keyword) {
         List<String> list = loadHistory();
         list.remove(keyword);
+        writeHistory(list);
+        renderHistory();
+    }
+
+    private void writeHistory(List<String> list) {
         try {
             JSONArray arr = new JSONArray();
             for (String s : list) {
@@ -327,7 +305,6 @@ public class BilibiliSearchActivity extends BaseWatchActivity {
                     .putString(KEY_HISTORY, arr.toString()).apply();
         } catch (Throwable ignored) {
         }
-        renderHistory();
     }
 
     private void renderHistory() {
@@ -338,33 +315,20 @@ public class BilibiliSearchActivity extends BaseWatchActivity {
             return;
         }
         historyContainer.setVisibility(View.VISIBLE);
-        TextView title = new TextView(this);
-        title.setText("搜索历史（长按删除）");
-        title.setTextColor(getResources().getColor(R.color.text_disabled));
-        title.setTextSize(10);
-        title.setPadding(0, px(8), 0, px(4));
-        historyContainer.addView(title);
+        historyContainer.addView(BilibiliUi.sectionLabel(this, "搜索历史"));
         for (String item : list) {
-            TextView row = new TextView(this);
-            row.setText(item);
-            row.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurfaceVariant(this));
-            row.setTextSize(12);
-            row.setSingleLine(true);
-            row.setEllipsize(TextUtils.TruncateAt.END);
-            row.setPadding(px(4), px(7), px(4), px(7));
-            row.setClickable(true);
-            row.setOnClickListener(v -> {
-                etKeyword.setText(item);
-                etKeyword.setSelection(item.length());
-                hideOverlays();
-                doSearch();
-            });
-            row.setOnLongClickListener(v -> {
-                deleteHistory(item);
-                com.qinghe.music163pro.util.UiKit.toast(this, "已删除");
-                return true;
-            });
-            historyContainer.addView(row);
+            historyContainer.addView(BilibiliUi.textRow(this,
+                    R.drawable.ic_history, item,
+                    () -> {
+                        etKeyword.setText(item);
+                        etKeyword.setSelection(item.length());
+                        hideOverlays();
+                        doSearch();
+                    },
+                    () -> {
+                        deleteHistory(item);
+                        UiKit.toast(this, "已删除");
+                    }));
         }
     }
 
@@ -377,116 +341,26 @@ public class BilibiliSearchActivity extends BaseWatchActivity {
             return;
         }
         suggestContainer.setVisibility(View.VISIBLE);
+        suggestContainer.addView(BilibiliUi.sectionLabel(this, "联想词"));
         String typed = etKeyword.getText().toString().trim();
         for (String item : suggestions) {
             if (item.equals(typed)) {
                 continue;
             }
-            TextView row = new TextView(this);
-            row.setText(item);
-            row.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurfaceVariant(this));
-            row.setTextSize(12);
-            row.setSingleLine(true);
-            row.setEllipsize(TextUtils.TruncateAt.END);
-            row.setPadding(px(4), px(7), px(4), px(7));
-            row.setClickable(true);
-            row.setOnClickListener(v -> {
-                etKeyword.setText(item);
-                etKeyword.setSelection(item.length());
-                hideOverlays();
-                doSearch();
-            });
-            suggestContainer.addView(row);
+            suggestContainer.addView(BilibiliUi.textRow(this,
+                    R.drawable.ic_search, item,
+                    () -> {
+                        etKeyword.setText(item);
+                        etKeyword.setSelection(item.length());
+                        hideOverlays();
+                        doSearch();
+                    }, null));
         }
     }
 
     private void hideOverlays() {
         historyContainer.setVisibility(View.GONE);
         suggestContainer.setVisibility(View.GONE);
-    }
-
-    // ==================== 行渲染 ====================
-
-    private View createResultItem(BilibiliApiHelper.BilibiliSearchVideo video) {
-        LinearLayout item = new LinearLayout(this);
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        params.topMargin = px(8);
-        item.setLayoutParams(params);
-        item.setOrientation(LinearLayout.VERTICAL);
-        item.setPadding(px(12), px(10), px(12), px(10));
-        item.setBackground(com.qinghe.music163pro.util.UiKit.roundedFill(item.getContext(),
-                com.qinghe.music163pro.util.ThemeManager.surfaceContainerHigh(this)));
-        item.setClickable(true);
-        item.setFocusable(true);
-        item.setOnClickListener(v -> {
-            Intent intent = new Intent(this, BilibiliPlaylistActivity.class);
-            intent.putExtra("bvid", video.bvid);
-            intent.putExtra("video_title", video.title);
-            intent.putExtra("owner_name", video.ownerName);
-            startActivity(intent);
-        });
-
-        TextView title = new TextView(this);
-        title.setText(video.title);
-        title.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurface(this));
-        title.setTextSize(13);
-        title.setSingleLine(true);
-        title.setEllipsize(TextUtils.TruncateAt.END);
-        item.addView(title);
-
-        TextView sub = new TextView(this);
-        sub.setText(video.bvid + " · " + video.ownerName + " · " + formatDuration(video.duration));
-        sub.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurfaceVariant(this));
-        sub.setTextSize(11);
-        sub.setSingleLine(true);
-        sub.setEllipsize(TextUtils.TruncateAt.END);
-        sub.setPadding(0, px(3), 0, 0);
-        item.addView(sub);
-
-        if (!TextUtils.isEmpty(video.description)) {
-            TextView desc = new TextView(this);
-            desc.setText(video.description);
-            desc.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurfaceVariant(this));
-            desc.setTextSize(10);
-            desc.setMaxLines(2);
-            desc.setEllipsize(TextUtils.TruncateAt.END);
-            desc.setPadding(0, px(3), 0, 0);
-            item.addView(desc);
-        }
-        return item;
-    }
-
-    private LinearLayout createTitleBar() {
-        LinearLayout bar = new LinearLayout(this);
-        bar.setLayoutParams(new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, px(36)));
-        insetTitleBar(bar);
-        bar.setGravity(Gravity.CENTER_VERTICAL);
-
-        ImageView back = new ImageView(this);
-        back.setLayoutParams(new LinearLayout.LayoutParams(px(30), px(30)));
-        back.setPadding(px(5), px(5), px(5), px(5));
-        back.setImageResource(R.drawable.ic_arrow_back);
-        back.setColorFilter(com.qinghe.music163pro.util.ThemeManager.onSurface(this));
-        back.setOnClickListener(v -> finish());
-        bar.addView(back);
-
-        TextView title = new TextView(this);
-        LinearLayout.LayoutParams titleParams = new LinearLayout.LayoutParams(0,
-                ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        title.setLayoutParams(titleParams);
-        title.setGravity(Gravity.CENTER);
-        title.setText("搜索视频");
-        title.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurface(this));
-        title.setTextSize(16);
-        title.setTypeface(null, android.graphics.Typeface.BOLD);
-        bar.addView(title);
-
-        ImageView placeholder = new ImageView(this);
-        placeholder.setLayoutParams(new LinearLayout.LayoutParams(px(30), px(30)));
-        bar.addView(placeholder);
-        return bar;
     }
 
     private String formatDuration(int seconds) {

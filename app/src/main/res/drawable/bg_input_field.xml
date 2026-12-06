@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  B 站模块的「多行输入框」底（Cookie 粘贴框）。
+  胶囊（999dp）只适合一行输入，多行文本在胶囊里左右两端会留出一大块空白；
+  这里用 16dp 圆角（m3_corner_m）- 卡片底是 surfaceContainerHigh，输入框取纯黑底，
+  靠明度差分层，与全站深色卡片一致。
+-->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/bg_dark" />
+    <corners android:radius="16dp" />
+</shape>

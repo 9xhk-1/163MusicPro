@@ -7,28 +7,34 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.text.InputType;
 import android.view.Gravity;
-import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import com.google.android.material.button.MaterialButton;
 import com.qinghe.music163pro.R;
 import com.qinghe.music163pro.api.BilibiliApiHelper;
+import com.qinghe.music163pro.util.BilibiliUi;
 import com.qinghe.music163pro.util.QrCodeGenerator;
+import com.qinghe.music163pro.util.ThemeManager;
+import com.qinghe.music163pro.util.UiKit;
 
 /**
- * Bilibili QR code login activity.
- * Generates QR code for Bilibili web login and polls for scan status.
+ * B 站登录页：扫码登录（主）+ 粘贴 Cookie（备用）。
+ *
+ * <p>2026-12-07 二次重构：标题改居中单行（浮动返回），两块内容拆成两张 M3E 卡片 ——
+ * 上面一张只放二维码与刷新，下面一张放 Cookie 输入，各带分节标题；二维码不再是
+ * 「140dp 图标 + 三个按钮」挤在同一张平涂卡里。</p>
+ *
+ * <p>逻辑未动：二维码 3s 轮询、Cookie 先过 {@code /x/web-interface/nav} 校验再落盘。</p>
  */
 public class BilibiliLoginActivity extends BaseWatchActivity {
 
     private ImageView ivQrCode;
     private TextView tvStatus;
-    /** 2026-11-21：Cookie 登录输入框。 */
+    private TextView tvCookieStatus;
     private EditText etCookie;
     private MaterialButton btnRefresh;
 
@@ -38,12 +44,10 @@ public class BilibiliLoginActivity extends BaseWatchActivity {
 
     private static final int POLL_INTERVAL_MS = 3000;
 
-    /**
-     * 页面标题栏里已经有返回控件，不再叠加左上角浮动返回按钮，避免出现两个返回入口。
-     */
     @Override
     protected boolean shouldShowBackButton() {
-        return false;
+        // 圆屏：返回箭头内联进标题栏（浮动按钮会落在圆外）；方屏仍用全局浮动按钮
+        return !com.qinghe.music163pro.util.BilibiliUi.useInlineBack(this);
     }
 
     @Override
@@ -54,89 +58,70 @@ public class BilibiliLoginActivity extends BaseWatchActivity {
         scrollView.setBackgroundColor(getResources().getColor(R.color.bg_dark));
         scrollView.setFillViewport(true);
 
-        LinearLayout container = new LinearLayout(this);
-        container.setOrientation(LinearLayout.VERTICAL);
-        container.setGravity(Gravity.CENTER_HORIZONTAL);
-        container.setPadding(px(10), px(8), px(10), px(10));
+        LinearLayout root = BilibiliUi.page(this);
+        root.addView(BilibiliUi.titleRow(this, "B站登录"));
 
-        container.addView(createTitleBar());
-
-        LinearLayout qrCard = new LinearLayout(this);
-        qrCard.setOrientation(LinearLayout.VERTICAL);
-        qrCard.setGravity(Gravity.CENTER_HORIZONTAL);
-        qrCard.setBackground(com.qinghe.music163pro.util.UiKit.roundedFill(qrCard.getContext(), com.qinghe.music163pro.util.ThemeManager.surfaceContainerHigh(this)));
-        qrCard.setPadding(px(10), px(10), px(10), px(10));
-        qrCard.setLayoutParams(new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        container.addView(qrCard);
+        // ── 卡片 1：扫码登录 ──
+        LinearLayout qrCard = BilibiliUi.card(this);
+        qrCard.addView(BilibiliUi.sectionLabel(this, "扫码登录"));
 
         ivQrCode = new ImageView(this);
-        int qrSize = px(140);
+        int qrSize = Math.min(BilibiliUi.px(this, 150), 300);
         LinearLayout.LayoutParams qrParams = new LinearLayout.LayoutParams(qrSize, qrSize);
         qrParams.gravity = Gravity.CENTER_HORIZONTAL;
+        qrParams.topMargin = BilibiliUi.px(this, 4);
         ivQrCode.setLayoutParams(qrParams);
-        // 二维码本身是方形，圆角底色会把四角露白，反而影响扫码；这里保持直角纯色。
+        // 二维码本身是方形，圆角底色会把四角露白，反而影响扫码；这里保持直角纯白底。
         ivQrCode.setBackgroundColor(getResources().getColor(R.color.qr_background));
-        ivQrCode.setPadding(px(4), px(4), px(4), px(4));
+        ivQrCode.setPadding(BilibiliUi.px(this, 6), BilibiliUi.px(this, 6),
+                BilibiliUi.px(this, 6), BilibiliUi.px(this, 6));
         qrCard.addView(ivQrCode);
 
         tvStatus = new TextView(this);
         tvStatus.setLayoutParams(new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        tvStatus.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurfaceVariant(this));
-        tvStatus.setTextSize(11);
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        tvStatus.setTextColor(ThemeManager.onSurfaceVariant(this));
+        tvStatus.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 11);
         tvStatus.setGravity(Gravity.CENTER);
-        tvStatus.setPadding(0, px(8), 0, px(4));
+        tvStatus.setPadding(0, BilibiliUi.px(this, 8), 0, BilibiliUi.px(this, 6));
         qrCard.addView(tvStatus);
 
-        btnRefresh = createWatchButton("刷新二维码", true);
-        btnRefresh.setLayoutParams(new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        btnRefresh = BilibiliUi.ghostButton(this, "刷新二维码");
         btnRefresh.setOnClickListener(v -> startQrLogin());
         qrCard.addView(btnRefresh);
+        root.addView(qrCard);
 
-        // ── 2026-11-21：Cookie 登录（扫码不便时的备用方式）──
-        LinearLayout cookieCard = new LinearLayout(this);
-        cookieCard.setOrientation(LinearLayout.VERTICAL);
-        cookieCard.setBackground(com.qinghe.music163pro.util.UiKit.roundedFill(
-                cookieCard.getContext(), com.qinghe.music163pro.util.ThemeManager.surfaceContainerHigh(this)));
-        cookieCard.setPadding(px(10), px(10), px(10), px(10));
-        LinearLayout.LayoutParams cookieLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        cookieLp.topMargin = px(8);
-        cookieCard.setLayoutParams(cookieLp);
-        container.addView(cookieCard);
-
-        TextView cookieLabel = new TextView(this);
-        cookieLabel.setText("或粘贴 Cookie 登录");
-        cookieLabel.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurfaceVariant(this));
-        cookieLabel.setTextSize(12);
-        cookieCard.addView(cookieLabel);
+        // ── 卡片 2：Cookie 登录（扫码不便时的备用方式）──
+        LinearLayout cookieCard = BilibiliUi.card(this);
+        cookieCard.addView(BilibiliUi.sectionLabel(this, "或粘贴 Cookie 登录"));
 
         etCookie = new EditText(this);
-        etCookie.setLayoutParams(new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, px(64)));
-        ((LinearLayout.LayoutParams) etCookie.getLayoutParams()).topMargin = px(4);
-        etCookie.setBackground(com.qinghe.music163pro.util.UiKit.roundedFill(
-                etCookie.getContext(), getResources().getColor(R.color.bg_dark)));
+        LinearLayout.LayoutParams cookieLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, BilibiliUi.px(this, 64));
+        cookieLp.topMargin = BilibiliUi.px(this, 4);
+        etCookie.setLayoutParams(cookieLp);
+        etCookie.setBackgroundResource(R.drawable.bg_input_field);
         etCookie.setHint("SESSDATA=... 或 {\"cookies\":\"...\"}");
-        etCookie.setHintTextColor(getResources().getColor(R.color.text_disabled));
-        etCookie.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurface(this));
-        etCookie.setTextSize(11);
+        etCookie.setHintTextColor(ThemeManager.onSurfaceVariant(this));
+        etCookie.setTextColor(ThemeManager.onSurface(this));
+        etCookie.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 10.5f);
         etCookie.setInputType(InputType.TYPE_CLASS_TEXT
                 | InputType.TYPE_TEXT_FLAG_MULTI_LINE);
-        etCookie.setPadding(px(8), px(6), px(8), px(6));
+        etCookie.setPadding(BilibiliUi.px(this, 10), BilibiliUi.px(this, 8),
+                BilibiliUi.px(this, 10), BilibiliUi.px(this, 8));
         etCookie.setGravity(Gravity.TOP);
         cookieCard.addView(etCookie);
 
-        MaterialButton btnCookieLogin = createWatchButton("使用 Cookie 登录", false);
-        btnCookieLogin.setLayoutParams(new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        ((LinearLayout.LayoutParams) btnCookieLogin.getLayoutParams()).topMargin = px(6);
+        tvCookieStatus = BilibiliUi.statusLine(this);
+        cookieCard.addView(tvCookieStatus);
+
+        MaterialButton btnCookieLogin = BilibiliUi.primaryButton(this, "使用 Cookie 登录");
+        BilibiliUi.gapAbove(this, btnCookieLogin, 6);
         btnCookieLogin.setOnClickListener(v -> loginWithCookie(btnCookieLogin));
         cookieCard.addView(btnCookieLogin);
+        root.addView(cookieCard);
 
-        scrollView.addView(container);
+        scrollView.addView(root);
         setContentView(scrollView);
 
         startQrLogin();
@@ -171,7 +156,9 @@ public class BilibiliLoginActivity extends BaseWatchActivity {
     private Bitmap generateQrBitmap(String content, int size) {
         try {
             boolean[][] matrix = QrCodeGenerator.encode(content);
-            if (matrix == null) return null;
+            if (matrix == null) {
+                return null;
+            }
 
             int matrixSize = matrix.length;
             int cellSize = size / matrixSize;
@@ -207,7 +194,9 @@ public class BilibiliLoginActivity extends BaseWatchActivity {
     private final Runnable pollRunnable = new Runnable() {
         @Override
         public void run() {
-            if (!polling || qrcodeKey.isEmpty()) return;
+            if (!polling || qrcodeKey.isEmpty()) {
+                return;
+            }
 
             BilibiliApiHelper.pollQrLogin(qrcodeKey, new BilibiliApiHelper.QrPollCallback() {
                 @Override
@@ -226,7 +215,6 @@ public class BilibiliLoginActivity extends BaseWatchActivity {
                             }
                             break;
                         case 0:
-                            // Login successful
                             stopPolling();
                             if (cookie == null || cookie.isEmpty()) {
                                 tvStatus.setText("登录成功但未获取到Cookie");
@@ -234,7 +222,7 @@ public class BilibiliLoginActivity extends BaseWatchActivity {
                             }
                             tvStatus.setText("登录成功!");
                             saveBilibiliCookie(cookie);
-                            com.qinghe.music163pro.util.UiKit.toastLong(BilibiliLoginActivity.this, "B站登录成功");
+                            UiKit.toastLong(BilibiliLoginActivity.this, "B站登录成功");
                             pollHandler.postDelayed(() -> finish(), 1500);
                             break;
                         case 86038:
@@ -262,7 +250,7 @@ public class BilibiliLoginActivity extends BaseWatchActivity {
     };
 
     /**
-     * 2026-11-28：用粘贴的 Cookie 登录，<b>必须先验证</b>。
+     * 用粘贴的 Cookie 登录，<b>必须先验证</b>。
      *
      * <p>以前只检查字符串里有没有 {@code SESSDATA=}，乱填一个也能「登录成功」，
      * 结果后面所有需要登录的接口都 401。现在先做本地格式检查，再调
@@ -270,12 +258,12 @@ public class BilibiliLoginActivity extends BaseWatchActivity {
      * 校验通过才落盘。</p>
      *
      * <p>支持两种输入：纯 Cookie 串（{@code SESSDATA=...; bili_jct=...}），
-     * 或浏览器插件导出的 JSON（{@code {"cookies":"...","refresh_token":""}}）。</p>
+     * 或浏览器插件导出的 JSON（{@code {"cookies":"..."}}）。</p>
      */
     private void loginWithCookie(MaterialButton button) {
         String raw = etCookie.getText() == null ? "" : etCookie.getText().toString().trim();
         if (raw.isEmpty()) {
-            com.qinghe.music163pro.util.UiKit.toast(this, "请先粘贴 Cookie");
+            UiKit.toast(this, "请先粘贴 Cookie");
             return;
         }
         String cookie = raw;
@@ -291,13 +279,13 @@ public class BilibiliLoginActivity extends BaseWatchActivity {
         }
         String sessData = extractCookieValue(cookie, "SESSDATA");
         if (sessData.isEmpty()) {
-            com.qinghe.music163pro.util.UiKit.toast(this, "Cookie 里缺少 SESSDATA，无法登录");
+            UiKit.toast(this, "Cookie 里缺少 SESSDATA，无法登录");
             return;
         }
         // 本地先挡掉明显不是 SESSDATA 的东西（真实值是一长串 URL 编码字符，至少 20 位）
         if (sessData.length() < 20 || sessData.contains(" ") || sessData.contains("...")) {
-            tvStatus.setText("Cookie 格式不对：SESSDATA 看起来是占位符或已截断");
-            com.qinghe.music163pro.util.UiKit.toast(this, "SESSDATA 不完整，请从浏览器里完整复制");
+            showCookieStatus("Cookie 格式不对：SESSDATA 看起来是占位符或已截断");
+            UiKit.toast(this, "SESSDATA 不完整，请从浏览器里完整复制");
             return;
         }
 
@@ -305,7 +293,7 @@ public class BilibiliLoginActivity extends BaseWatchActivity {
         if (button != null) {
             button.setEnabled(false);
         }
-        tvStatus.setText("正在向B站验证 Cookie…");
+        showCookieStatus("正在向B站验证 Cookie…");
         BilibiliApiHelper.getNavInfo(finalCookie, new BilibiliApiHelper.NavCallback() {
             @Override
             public void onResult(boolean loggedIn, String uname) {
@@ -314,16 +302,15 @@ public class BilibiliLoginActivity extends BaseWatchActivity {
                 }
                 if (!loggedIn) {
                     // 不落盘：无效 Cookie 存下来只会让后续每个接口都失败，且用户以为已登录
-                    tvStatus.setText("Cookie 无效或已过期（B站返回未登录），请重新复制");
-                    com.qinghe.music163pro.util.UiKit.toastLong(BilibiliLoginActivity.this,
+                    showCookieStatus("Cookie 无效或已过期，请重新复制");
+                    UiKit.toastLong(BilibiliLoginActivity.this,
                             "Cookie 无效或已过期，登录未生效");
                     return;
                 }
                 saveBilibiliCookie(finalCookie);
                 String who = uname == null || uname.isEmpty() ? "" : "：" + uname;
-                tvStatus.setText("登录成功" + who);
-                com.qinghe.music163pro.util.UiKit.toastLong(BilibiliLoginActivity.this,
-                        "B站登录成功" + who);
+                showCookieStatus("登录成功" + who);
+                UiKit.toastLong(BilibiliLoginActivity.this, "B站登录成功" + who);
                 finish();
             }
 
@@ -332,11 +319,19 @@ public class BilibiliLoginActivity extends BaseWatchActivity {
                 if (button != null) {
                     button.setEnabled(true);
                 }
-                tvStatus.setText("校验失败：" + message + "（检查网络后重试）");
-                com.qinghe.music163pro.util.UiKit.toastLong(BilibiliLoginActivity.this,
+                showCookieStatus("校验失败：" + message + "（检查网络后重试）");
+                UiKit.toastLong(BilibiliLoginActivity.this,
                         "无法连接B站校验 Cookie，请检查网络后重试");
             }
         });
+    }
+
+    private void showCookieStatus(String text) {
+        if (tvCookieStatus == null) {
+            return;
+        }
+        tvCookieStatus.setVisibility(TextView.VISIBLE);
+        tvCookieStatus.setText(text);
     }
 
     /** 从 Cookie 串里取某个键的值（不区分大小写，值到 ; 或串尾为止）。 */
@@ -358,48 +353,11 @@ public class BilibiliLoginActivity extends BaseWatchActivity {
     }
 
     private void saveBilibiliCookie(String cookie) {
-        if (cookie == null || cookie.isEmpty()) return;
+        if (cookie == null || cookie.isEmpty()) {
+            return;
+        }
         SharedPreferences prefs = getSharedPreferences("music163_settings", MODE_PRIVATE);
         prefs.edit().putString("bilibili_cookie", cookie).apply();
-    }
-
-    private LinearLayout createTitleBar() {
-        LinearLayout bar = new LinearLayout(this);
-        // 2026-11-28：标题栏高度用统一入口撑到浮动返回按钮的占位，
-        // 否则列表第一行会被按钮压住（手算 max() 会算矮）
-        bar.setLayoutParams(new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        insetTitleBar(bar);
-        // 2026-11-28：标题栏直接给固定高度 —— 浮动返回按钮实测占 y=8~88，
-        // 用 applyTitleBarTopInset 会被「可收起标题栏」逻辑再压回一行高。
-        ViewGroup.LayoutParams barLp = bar.getLayoutParams();
-        barLp.height = px(80);
-        bar.setLayoutParams(barLp);
-        bar.setGravity(Gravity.CENTER_VERTICAL);
-
-        ImageView back = new ImageView(this);
-        back.setLayoutParams(new LinearLayout.LayoutParams(px(30), px(30)));
-        back.setPadding(px(5), px(5), px(5), px(5));
-        back.setImageResource(R.drawable.ic_arrow_back);
-        back.setColorFilter(com.qinghe.music163pro.util.ThemeManager.onSurface(this));
-        back.setOnClickListener(v -> finish());
-        bar.addView(back);
-
-        TextView title = new TextView(this);
-        LinearLayout.LayoutParams titleParams = new LinearLayout.LayoutParams(0,
-                ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        title.setLayoutParams(titleParams);
-        title.setGravity(Gravity.CENTER);
-        title.setText("B站扫码登录");
-        title.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurface(this));
-        title.setTextSize(16);
-        title.setTypeface(null, android.graphics.Typeface.BOLD);
-        bar.addView(title);
-
-        ImageView placeholder = new ImageView(this);
-        placeholder.setLayoutParams(new LinearLayout.LayoutParams(px(30), px(30)));
-        bar.addView(placeholder);
-        return bar;
     }
 
     @Override

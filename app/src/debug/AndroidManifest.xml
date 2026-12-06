@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  仅 debug 变体的清单叠加（2026-12-07）。
+
+  用途：B 站系列页面在正式包里都是 exported="false"（只能从 App 内部进入），
+  调试时想直接落到某一页（`adb shell am start -n ...`）会被系统拒：
+  Permission Denial: ... not exported from uid xxx。
+
+  这里在 debug 构建里把这几个页面的 exported 打开，方便逐页截图核对 UI；
+  **release 不受影响**（src/debug 只参与 debug 变体）。
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <application>
+        <activity
+            android:name=".activity.BilibiliActivity"
+            android:exported="true"
+            tools:replace="android:exported" />
+        <activity
+            android:name=".activity.BilibiliBvidActivity"
+            android:exported="true"
+            tools:replace="android:exported" />
+        <activity
+            android:name=".activity.BilibiliLoginActivity"
+            android:exported="true"
+            tools:replace="android:exported" />
+        <activity
+            android:name=".activity.BilibiliFavoritesActivity"
+            android:exported="true"
+            tools:replace="android:exported" />
+        <activity
+            android:name=".activity.BilibiliHistoryActivity"
+            android:exported="true"
+            tools:replace="android:exported" />
+        <activity
+            android:name=".activity.BilibiliPlaylistActivity"
+            android:exported="true"
+            tools:replace="android:exported" />
+        <activity
+            android:name=".activity.BilibiliSearchActivity"
+            android:exported="true"
+            tools:replace="android:exported" />
+        <activity
+            android:name=".activity.BilibiliCloudFavoritesActivity"
+            android:exported="true"
+            tools:replace="android:exported" />
+        <activity
+            android:name=".activity.BilibiliCloudFavoriteVideosActivity"
+            android:exported="true"
+            tools:replace="android:exported" />
+    </application>
+</manifest>

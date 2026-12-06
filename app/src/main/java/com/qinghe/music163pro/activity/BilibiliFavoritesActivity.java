@@ -3,10 +3,6 @@ package com.qinghe.music163pro.activity;
 import android.content.Intent;
 import android.os.Bundle;
 import android.text.TextUtils;
-import android.view.Gravity;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -14,21 +10,29 @@ import android.widget.TextView;
 import com.qinghe.music163pro.R;
 import com.qinghe.music163pro.manager.BilibiliFavoritesManager;
 import com.qinghe.music163pro.model.BilibiliFavorite;
+import com.qinghe.music163pro.util.BilibiliUi;
+import com.qinghe.music163pro.util.WatchPopup;
 
 import java.util.List;
 
+/**
+ * 「听bilibili」本机收藏的 BV 号。
+ *
+ * <p>2026-12-07 二次重构：标题改居中单行（浮动返回），列表行统一成 {@link BilibiliUi#videoRow}，
+ * 长按取消收藏（原来只能回到视频页再取消）。</p>
+ */
 public class BilibiliFavoritesActivity extends BaseWatchActivity {
 
     private BilibiliFavoritesManager favoritesManager;
     private LinearLayout listContainer;
     private TextView emptyView;
+    private TextView sectionLabel;
 
-    /**
-     * 页面标题栏里已经有返回控件，不再叠加左上角浮动返回按钮，避免出现两个返回入口。
-     */
+    /** 2026-12-07：改用全局浮动返回按钮，标题居中。 */
     @Override
     protected boolean shouldShowBackButton() {
-        return false;
+        // 圆屏：返回箭头内联进标题栏（浮动按钮会落在圆外）；方屏仍用全局浮动按钮
+        return !com.qinghe.music163pro.util.BilibiliUi.useInlineBack(this);
     }
 
     @Override
@@ -40,24 +44,17 @@ public class BilibiliFavoritesActivity extends BaseWatchActivity {
         scrollView.setBackgroundColor(getResources().getColor(R.color.bg_dark));
         scrollView.setFillViewport(true);
 
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(px(10), px(8), px(10), px(10));
+        LinearLayout root = BilibiliUi.page(this);
+        root.addView(BilibiliUi.titleRow(this, "B站收藏"));
 
-        root.addView(createTitleBar("B站收藏"));
+        sectionLabel = BilibiliUi.sectionLabel(this, "本机收藏 · 长按取消");
+        sectionLabel.setVisibility(TextView.GONE);
+        root.addView(sectionLabel);
 
-        emptyView = new TextView(this);
-        emptyView.setLayoutParams(new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        emptyView.setGravity(Gravity.CENTER);
-        emptyView.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurfaceVariant(this));
-        emptyView.setTextSize(12);
-        emptyView.setPadding(0, px(32), 0, 0);
-        emptyView.setText("暂无收藏的 BV 号");
+        emptyView = BilibiliUi.emptyState(this, "还没有收藏的 BV 号\n在视频页点右上角的收藏");
         root.addView(emptyView);
 
-        listContainer = new LinearLayout(this);
-        listContainer.setOrientation(LinearLayout.VERTICAL);
+        listContainer = BilibiliUi.listContainer(this);
         root.addView(listContainer);
 
         scrollView.addView(root);
@@ -70,94 +67,46 @@ public class BilibiliFavoritesActivity extends BaseWatchActivity {
         renderFavorites();
     }
 
-    private LinearLayout createTitleBar(String title) {
-        LinearLayout bar = new LinearLayout(this);
-        // 2026-11-28：标题栏高度用统一入口撑到浮动返回按钮的占位，
-        // 否则列表第一行会被按钮压住（手算 max() 会算矮）
-        bar.setLayoutParams(new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        insetTitleBar(bar);
-        // 2026-11-28：标题栏直接给固定高度 —— 浮动返回按钮实测占 y=8~88，
-        // 用 applyTitleBarTopInset 会被「可收起标题栏」逻辑再压回一行高。
-        ViewGroup.LayoutParams barLp = bar.getLayoutParams();
-        barLp.height = px(80);
-        bar.setLayoutParams(barLp);
-        bar.setGravity(Gravity.CENTER_VERTICAL);
-
-        ImageView back = new ImageView(this);
-        LinearLayout.LayoutParams backParams = new LinearLayout.LayoutParams(px(30), px(30));
-        back.setLayoutParams(backParams);
-        back.setPadding(px(5), px(5), px(5), px(5));
-        back.setImageResource(R.drawable.ic_arrow_back);
-        back.setColorFilter(com.qinghe.music163pro.util.ThemeManager.onSurface(this));
-        back.setOnClickListener(v -> finish());
-        bar.addView(back);
-
-        TextView tvTitle = new TextView(this);
-        LinearLayout.LayoutParams titleParams = new LinearLayout.LayoutParams(0,
-                ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        tvTitle.setLayoutParams(titleParams);
-        tvTitle.setGravity(Gravity.START);
-        tvTitle.setText(title);
-        tvTitle.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurface(this));
-        tvTitle.setTextSize(16);
-        tvTitle.setTypeface(null, android.graphics.Typeface.BOLD);
-        bar.addView(tvTitle);
-
-        ImageView placeholder = new ImageView(this);
-        placeholder.setLayoutParams(new LinearLayout.LayoutParams(px(30), px(30)));
-        bar.addView(placeholder);
-
-        return bar;
-    }
-
     private void renderFavorites() {
+        if (listContainer == null) {
+            return;
+        }
         listContainer.removeAllViews();
         List<BilibiliFavorite> favorites = favoritesManager.getFavorites();
-        emptyView.setVisibility(favorites.isEmpty() ? View.VISIBLE : View.GONE);
+        boolean empty = favorites.isEmpty();
+        emptyView.setVisibility(empty ? TextView.VISIBLE : TextView.GONE);
+        sectionLabel.setVisibility(empty ? TextView.GONE : TextView.VISIBLE);
         for (BilibiliFavorite favorite : favorites) {
-            listContainer.addView(createFavoriteItem(favorite));
+            String title = TextUtils.isEmpty(favorite.getTitle())
+                    ? favorite.getBvid() : favorite.getTitle();
+            String meta = TextUtils.isEmpty(favorite.getOwner())
+                    ? favorite.getBvid()
+                    : favorite.getBvid() + " · " + favorite.getOwner();
+            LinearLayout row = BilibiliUi.videoRow(this, title, meta,
+                    () -> openVideo(favorite));
+            row.setOnLongClickListener(v -> {
+                confirmRemove(favorite);
+                return true;
+            });
+            listContainer.addView(row);
         }
     }
 
-    private LinearLayout createFavoriteItem(BilibiliFavorite favorite) {
-        LinearLayout item = new LinearLayout(this);
-        item.setLayoutParams(new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        item.setOrientation(LinearLayout.VERTICAL);
-        item.setPadding(px(12), px(10), px(12), px(10));
-        ((LinearLayout.LayoutParams) item.getLayoutParams()).topMargin = px(6);
-        item.setBackground(com.qinghe.music163pro.util.UiKit.roundedFill(item.getContext(), com.qinghe.music163pro.util.ThemeManager.surfaceContainerHigh(this)));
-        item.setClickable(true);
-        item.setFocusable(true);
-        item.setOnClickListener(v -> {
-            Intent intent = new Intent(this, BilibiliPlaylistActivity.class);
-            intent.putExtra("bvid", favorite.getBvid());
-            intent.putExtra("video_title", favorite.getTitle());
-            intent.putExtra("owner_name", favorite.getOwner());
-            startActivity(intent);
+    private void openVideo(BilibiliFavorite favorite) {
+        Intent intent = new Intent(this, BilibiliPlaylistActivity.class);
+        intent.putExtra("bvid", favorite.getBvid());
+        intent.putExtra("video_title", favorite.getTitle());
+        intent.putExtra("owner_name", favorite.getOwner());
+        startActivity(intent);
+    }
+
+    private void confirmRemove(BilibiliFavorite favorite) {
+        String name = TextUtils.isEmpty(favorite.getTitle())
+                ? favorite.getBvid() : favorite.getTitle();
+        WatchPopup.confirm(this, "取消收藏", name, "取消收藏", true, () -> {
+            favoritesManager.removeFavorite(favorite.getBvid());
+            renderFavorites();
+            com.qinghe.music163pro.util.UiKit.toast(this, "已取消收藏");
         });
-
-        TextView title = new TextView(this);
-        title.setText(TextUtils.isEmpty(favorite.getTitle()) ? favorite.getBvid() : favorite.getTitle());
-        title.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurface(this));
-        title.setTextSize(16);
-        title.setSingleLine(true);
-        title.setEllipsize(TextUtils.TruncateAt.END);
-        item.addView(title);
-
-        TextView bvid = new TextView(this);
-        String extra = favorite.getBvid();
-        if (!TextUtils.isEmpty(favorite.getOwner())) {
-            extra += " · " + favorite.getOwner();
-        }
-        bvid.setText(extra);
-        bvid.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurfaceVariant(this));
-        bvid.setTextSize(12);
-        bvid.setSingleLine(true);
-        bvid.setEllipsize(TextUtils.TruncateAt.END);
-        bvid.setPadding(0, px(2), 0, 0);
-        item.addView(bvid);
-        return item;
     }
 }

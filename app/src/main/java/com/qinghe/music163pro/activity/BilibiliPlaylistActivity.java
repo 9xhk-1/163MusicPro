@@ -4,14 +4,9 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.text.TextUtils;
-import android.view.Gravity;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import com.google.android.material.button.MaterialButton;
 import com.qinghe.music163pro.R;
@@ -20,31 +15,44 @@ import com.qinghe.music163pro.manager.BilibiliFavoritesManager;
 import com.qinghe.music163pro.model.BilibiliFavorite;
 import com.qinghe.music163pro.model.Song;
 import com.qinghe.music163pro.player.MusicPlayerManager;
+import com.qinghe.music163pro.util.BilibiliUi;
+import com.qinghe.music163pro.util.UiKit;
 
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * 一个 BV 号的「分 P 列表」—— 从搜索 / 收藏 / 历史 / BV 号打开都落到这里。
+ *
+ * <p>2026-12-07 二次重构：</p>
+ * <ul>
+ *   <li>标题栏里的收藏图标挪到正文做成动作行 —— 30dp 的图标挤在 80px 高栏里，
+ *       既点不准、也看不出当前是否已收藏；现在整行可点、文案随状态在
+ *       「收藏这个 BV 号 / 已收藏」之间切换；</li>
+ *   <li>「全部播放」「复制视频链接」从两个裸按钮改成「主按钮 + 动作行」的组合，
+ *       破坏性/次要操作不再和主操作长得一样；</li>
+ *   <li>分集行改成 {@link BilibiliUi#videoRow} 的高亮版：正在播的那一集播放标记反白、
+ *       标题取主色、卡片底叠一层主色，扫一眼就知道放到第几集了。</li>
+ * </ul>
+ */
 public class BilibiliPlaylistActivity extends BaseWatchActivity {
 
     private String bvid;
     private String videoTitle;
     private String ownerName;
 
-    private TextView tvSubtitle;
-    private TextView tvEmpty;
-    private ImageView btnFavorite;
+    private TextView tvStatus;
+    private LinearLayout favoriteRow;
     private LinearLayout listContainer;
     private MaterialButton btnPlayAll;
 
     private final List<BilibiliApiHelper.BilibiliPage> fetchedPages = new ArrayList<>();
     private BilibiliFavoritesManager favoritesManager;
 
-    /**
-     * 页面标题栏里已经有返回控件，不再叠加左上角浮动返回按钮，避免出现两个返回入口。
-     */
     @Override
     protected boolean shouldShowBackButton() {
-        return false;
+        // 圆屏：返回箭头内联进标题栏（浮动按钮会落在圆外）；方屏仍用全局浮动按钮
+        return !com.qinghe.music163pro.util.BilibiliUi.useInlineBack(this);
     }
 
     @Override
@@ -64,104 +72,54 @@ public class BilibiliPlaylistActivity extends BaseWatchActivity {
         scrollView.setBackgroundColor(getResources().getColor(R.color.bg_dark));
         scrollView.setFillViewport(true);
 
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(px(10), px(8), px(10), px(10));
+        LinearLayout root = BilibiliUi.page(this);
+        root.addView(BilibiliUi.titleRow(this,
+                TextUtils.isEmpty(videoTitle) ? "BV视频列表" : videoTitle));
 
-        root.addView(createTitleBar());
+        // 收藏（整行可点，文案随状态变化）
+        favoriteRow = BilibiliUi.actionRow(this, R.drawable.ic_favorite_border,
+                "收藏这个视频", "加到本机收藏",
+                () -> toggleFavorite());
+        root.addView(favoriteRow);
 
-        tvSubtitle = new TextView(this);
-        tvSubtitle.setLayoutParams(new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        tvSubtitle.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurfaceVariant(this));
-        tvSubtitle.setTextSize(11);
-        tvSubtitle.setPadding(0, 0, 0, px(8));
-        root.addView(tvSubtitle);
+        // 复制分享链接（不是播放直链）
+        root.addView(BilibiliUi.actionRow(this, R.drawable.ic_link,
+                "复制视频链接", "分享页地址",
+                () -> copyVideoLink()));
 
-        btnPlayAll = createWatchButton("全部播放", false);
-        btnPlayAll.setLayoutParams(new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        btnPlayAll = BilibiliUi.primaryButton(this, "全部播放");
+        BilibiliUi.gapAbove(this, btnPlayAll, 8);
+        btnPlayAll.setEnabled(false);
         btnPlayAll.setOnClickListener(v -> playIndex(0));
         root.addView(btnPlayAll);
 
-        // 2026-11-22：复制视频分享链接（https://www.bilibili.com/video/{bvid}），不是播放直链
-        MaterialButton btnCopyLink = createWatchButton("复制视频链接", true);
-        btnCopyLink.setLayoutParams(new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        ((LinearLayout.LayoutParams) btnCopyLink.getLayoutParams()).topMargin = px(8);
-        btnCopyLink.setOnClickListener(v -> copyVideoLink());
-        root.addView(btnCopyLink);
+        tvStatus = BilibiliUi.statusLine(this);
+        root.addView(tvStatus);
 
-        tvEmpty = new TextView(this);
-        tvEmpty.setLayoutParams(new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        tvEmpty.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurfaceVariant(this));
-        tvEmpty.setTextSize(12);
-        tvEmpty.setGravity(Gravity.CENTER);
-        tvEmpty.setPadding(0, px(24), 0, 0);
-        root.addView(tvEmpty);
+        root.addView(BilibiliUi.sectionLabel(this, "分集"));
 
-        listContainer = new LinearLayout(this);
-        listContainer.setOrientation(LinearLayout.VERTICAL);
+        listContainer = BilibiliUi.listContainer(this);
         root.addView(listContainer);
 
         scrollView.addView(root);
         setContentView(scrollView);
 
-        updateFavoriteIcon();
+        updateFavoriteRow();
         loadPages();
     }
 
-    private LinearLayout createTitleBar() {
-        LinearLayout bar = new LinearLayout(this);
-        // 2026-11-28：标题栏高度用统一入口撑到浮动返回按钮的占位，
-        // 否则列表第一行会被按钮压住（手算 max() 会算矮）
-        bar.setLayoutParams(new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        insetTitleBar(bar);
-        // 2026-11-28：标题栏直接给固定高度 —— 浮动返回按钮实测占 y=8~88，
-        // 用 applyTitleBarTopInset 会被「可收起标题栏」逻辑再压回一行高。
-        ViewGroup.LayoutParams barLp = bar.getLayoutParams();
-        barLp.height = px(80);
-        bar.setLayoutParams(barLp);
-        bar.setGravity(Gravity.CENTER_VERTICAL);
-
-        ImageView back = new ImageView(this);
-        back.setLayoutParams(new LinearLayout.LayoutParams(px(30), px(30)));
-        back.setPadding(px(5), px(5), px(5), px(5));
-        back.setImageResource(R.drawable.ic_arrow_back);
-        back.setColorFilter(com.qinghe.music163pro.util.ThemeManager.onSurface(this));
-        back.setOnClickListener(v -> finish());
-        bar.addView(back);
-
-        TextView title = new TextView(this);
-        LinearLayout.LayoutParams titleParams = new LinearLayout.LayoutParams(0,
-                ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        title.setLayoutParams(titleParams);
-        title.setGravity(Gravity.CENTER);
-        title.setText(TextUtils.isEmpty(videoTitle) ? "BV视频列表" : videoTitle);
-        title.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurface(this));
-        title.setTextSize(16);
-        title.setTypeface(null, android.graphics.Typeface.BOLD);
-        title.setSingleLine(true);
-        title.setEllipsize(TextUtils.TruncateAt.END);
-        bar.addView(title);
-
-        btnFavorite = new ImageView(this);
-        btnFavorite.setLayoutParams(new LinearLayout.LayoutParams(px(30), px(30)));
-        btnFavorite.setOnClickListener(v -> toggleFavorite());
-        bar.addView(btnFavorite);
-        return bar;
+    private String safeBvid() {
+        return TextUtils.isEmpty(bvid) ? "" : bvid;
     }
 
     private void loadPages() {
         if (TextUtils.isEmpty(bvid)) {
-            tvEmpty.setText("缺少 BV 号");
-            btnPlayAll.setEnabled(false);
+            tvStatus.setVisibility(TextView.VISIBLE);
+            tvStatus.setText("缺少 BV 号");
             return;
         }
-        tvEmpty.setText("正在加载视频列表...");
-        tvEmpty.setVisibility(View.VISIBLE);
+        tvStatus.setVisibility(TextView.VISIBLE);
+        tvStatus.setText("正在加载视频列表…");
         btnPlayAll.setEnabled(false);
         listContainer.removeAllViews();
         String cookie = getSharedPreferences("music163_settings", MODE_PRIVATE)
@@ -171,23 +129,27 @@ public class BilibiliPlaylistActivity extends BaseWatchActivity {
             public void onResult(List<BilibiliApiHelper.BilibiliPage> pages) {
                 fetchedPages.clear();
                 fetchedPages.addAll(pages);
-                if (!pages.isEmpty()) {
-                    videoTitle = pages.get(0).videoTitle;
-                    ownerName = pages.get(0).ownerName;
-                    tvSubtitle.setText(bvid + (TextUtils.isEmpty(ownerName) ? "" : " · " + ownerName));
-                    btnPlayAll.setText("全部播放 (" + pages.size() + "集)");
-                    btnPlayAll.setEnabled(true);
-                    tvEmpty.setVisibility(View.GONE);
-                    updateFavoriteIcon();
-                    renderPageList();
-                } else {
-                    tvEmpty.setText("没有可播放分集");
+                if (pages.isEmpty()) {
+                    tvStatus.setText("没有可播放分集");
+                    return;
                 }
+                videoTitle = pages.get(0).videoTitle;
+                ownerName = pages.get(0).ownerName;
+                StringBuilder sb = new StringBuilder(safeBvid());
+                if (!TextUtils.isEmpty(ownerName)) {
+                    sb.append(" · ").append(ownerName);
+                }
+                sb.append(" · 共 ").append(pages.size()).append(" 集");
+                tvStatus.setText(sb.toString());
+                btnPlayAll.setText("全部播放 (" + pages.size() + "集)");
+                btnPlayAll.setEnabled(true);
+                updateFavoriteRow();
+                renderPageList();
             }
 
             @Override
             public void onError(String message) {
-                tvEmpty.setText("加载失败: " + message);
+                tvStatus.setText("加载失败：" + message);
             }
         });
     }
@@ -198,45 +160,18 @@ public class BilibiliPlaylistActivity extends BaseWatchActivity {
         for (int i = 0; i < fetchedPages.size(); i++) {
             BilibiliApiHelper.BilibiliPage page = fetchedPages.get(i);
             final int index = i;
-
-            LinearLayout item = new LinearLayout(this);
-            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            params.topMargin = px(6);
-            item.setLayoutParams(params);
-            item.setOrientation(LinearLayout.VERTICAL);
-            item.setPadding(px(12), px(10), px(12), px(10));
-            item.setBackgroundColor(getResources().getColor(
-                    i == currentIndex ? R.color.colorPrimaryDark : R.color.surface_elevated));
-            item.setClickable(true);
-            item.setFocusable(true);
-            item.setOnClickListener(v -> playIndex(index));
-
-            TextView title = new TextView(this);
-            String prefix = i == currentIndex ? "▶ " : (page.page + ". ");
-            title.setText(prefix + (TextUtils.isEmpty(page.part) ? page.videoTitle : page.part));
-            title.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurface(this));
-            title.setTextSize(16);
-            title.setSingleLine(true);
-            title.setEllipsize(TextUtils.TruncateAt.END);
-            item.addView(title);
-
-            TextView sub = new TextView(this);
-            sub.setText(formatDuration(page.duration) + " · " + bvid);
-            sub.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurfaceVariant(this));
-            sub.setTextSize(11);
-            sub.setSingleLine(true);
-            sub.setEllipsize(TextUtils.TruncateAt.END);
-            sub.setPadding(0, px(2), 0, 0);
-            item.addView(sub);
-
-            listContainer.addView(item);
+            String name = TextUtils.isEmpty(page.part) ? page.videoTitle : page.part;
+            String meta = "P" + page.page + " · " + formatDuration(page.duration)
+                    + (i == currentIndex ? " · 正在播放" : "");
+            listContainer.addView(BilibiliUi.videoRow(this, name, meta,
+                    i == currentIndex, () -> playIndex(index)));
         }
     }
 
     private int findCurrentIndexInPlayer() {
         Song currentSong = MusicPlayerManager.getInstance().getCurrentSong();
-        if (currentSong == null || !currentSong.isBilibili() || !bvid.equalsIgnoreCase(currentSong.getBvid())) {
+        if (currentSong == null || !currentSong.isBilibili()
+                || !bvid.equalsIgnoreCase(currentSong.getBvid())) {
             return -1;
         }
         return MusicPlayerManager.getInstance().getCurrentIndex();
@@ -253,7 +188,7 @@ public class BilibiliPlaylistActivity extends BaseWatchActivity {
             return;
         }
 
-        com.qinghe.music163pro.util.UiKit.toast(this, "正在获取音频...");
+        UiKit.toast(this, "正在获取音频...");
         List<Song> songs = buildSongsFromPages(fetchedPages);
         playerManager.setPlaylist(songs, index);
         BilibiliApiHelper.BilibiliPage page = fetchedPages.get(index);
@@ -270,7 +205,7 @@ public class BilibiliPlaylistActivity extends BaseWatchActivity {
 
                     @Override
                     public void onError(String message) {
-                        com.qinghe.music163pro.util.UiKit.toast(BilibiliPlaylistActivity.this, "获取音频失败: " + message);
+                        UiKit.toast(BilibiliPlaylistActivity.this, "获取音频失败: " + message);
                     }
                 });
     }
@@ -317,23 +252,23 @@ public class BilibiliPlaylistActivity extends BaseWatchActivity {
         }
         if (favoritesManager.isFavorite(bvid)) {
             favoritesManager.removeFavorite(bvid);
-            com.qinghe.music163pro.util.UiKit.toast(this, "已取消收藏BV号");
+            UiKit.toast(this, "已取消收藏 BV 号");
         } else {
             favoritesManager.addFavorite(new BilibiliFavorite(bvid, videoTitle, ownerName));
-            com.qinghe.music163pro.util.UiKit.toast(this, "已收藏BV号");
+            UiKit.toast(this, "已收藏 BV 号");
         }
-        updateFavoriteIcon();
+        updateFavoriteRow();
     }
 
-    private void updateFavoriteIcon() {
-        if (btnFavorite == null) {
+    private void updateFavoriteRow() {
+        if (favoriteRow == null) {
             return;
         }
         boolean favorite = !TextUtils.isEmpty(bvid) && favoritesManager.isFavorite(bvid);
-        btnFavorite.setImageResource(favorite ? R.drawable.ic_favorite : R.drawable.ic_favorite_border);
-        btnFavorite.setColorFilter(favorite
-                ? getResources().getColor(R.color.favorite_red)
-                : com.qinghe.music163pro.util.ThemeManager.onSurface(this));
+        BilibiliUi.setRowIcon(favoriteRow,
+                favorite ? R.drawable.ic_favorite : R.drawable.ic_favorite_border);
+        BilibiliUi.setRowTitle(favoriteRow,
+                favorite ? "已收藏" : "收藏这个视频");
     }
 
     private String formatDuration(int seconds) {
@@ -343,14 +278,14 @@ public class BilibiliPlaylistActivity extends BaseWatchActivity {
     }
 
     /**
-     * 2026-11-22：复制视频分享链接。
+     * 复制视频分享链接。
      *
      * <p>注意是<b>分享页地址</b>（{@code https://www.bilibili.com/video/{bvid}}），
      * 不是播放直链 —— 直链有时效性而且没法分享给别人。</p>
      */
     private void copyVideoLink() {
-        if (bvid == null || bvid.isEmpty()) {
-            com.qinghe.music163pro.util.UiKit.toast(this, "还没有视频链接可复制");
+        if (TextUtils.isEmpty(bvid)) {
+            UiKit.toast(this, "还没有视频链接可复制");
             return;
         }
         String link = "https://www.bilibili.com/video/" + bvid;
@@ -358,11 +293,11 @@ public class BilibiliPlaylistActivity extends BaseWatchActivity {
                 (android.content.ClipboardManager) getSystemService(
                         android.content.Context.CLIPBOARD_SERVICE);
         if (cm == null) {
-            com.qinghe.music163pro.util.UiKit.toast(this, "剪贴板不可用");
+            UiKit.toast(this, "剪贴板不可用");
             return;
         }
         cm.setPrimaryClip(android.content.ClipData.newPlainText("bilibili", link));
-        com.qinghe.music163pro.util.UiKit.toast(this, "已复制：" + link);
+        UiKit.toast(this, "已复制：" + link);
     }
 
     private long buildBilibiliSongId(String bvid, long cid) {

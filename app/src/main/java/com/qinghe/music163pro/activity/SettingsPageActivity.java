@@ -717,15 +717,25 @@ public class SettingsPageActivity extends BaseWatchActivity {
 
 
     /**
-     * 2026-11-22：分类下的引导性简介（告诉用户这一页有哪些设置项）。
-     * <b>不截断</b>：完整显示，字号也随内容自适应。
+     * 分类下的引导性简介（2026-12-07 按 M3E 收紧）。
+     *
+     * <p>原来「不截断、完整显示」：一段 20~30 字的简介在 224dp 高的表盘上要占掉
+     * 三四行，进页面第一屏几乎全是灰字。现在收成<b>最多两行 + 省略号</b>，
+     * 点一下展开完整内容（与设置项说明同一套交互），把首屏让给真正能点的设置行。</p>
      */
     private void addTitleIntro(String intro) {
         TextView t = new TextView(this);
         t.setText(intro);
         t.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurfaceVariant(this));
-        t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 11);
-        t.setPadding(dpToPx(4), 0, dpToPx(4), dpToPx(10));
+        t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 10.5f);
+        t.setPadding(dpToPx(4), 0, dpToPx(4), dpToPx(6));
+        t.setMaxLines(2);
+        t.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        t.setOnClickListener(v -> {
+            boolean expanded = t.getMaxLines() != Integer.MAX_VALUE;
+            t.setMaxLines(expanded ? Integer.MAX_VALUE : 2);
+            t.setEllipsize(expanded ? null : android.text.TextUtils.TruncateAt.END);
+        });
         container.addView(t);
     }
 
@@ -771,11 +781,11 @@ public class SettingsPageActivity extends BaseWatchActivity {
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(android.view.Gravity.CENTER_VERTICAL);
         row.setPadding(dpToPx(16), dpToPx(7), dpToPx(16), dpToPx(7));
-        row.setMinimumHeight(dpToPx(48));
+        row.setMinimumHeight(dpToPx(52));
         row.setBackground(rippleBackground());
         LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        rp.bottomMargin = dpToPx(4);
+        rp.bottomMargin = dpToPx(6);
         row.setLayoutParams(rp);
 
         LinearLayout textCol = new LinearLayout(this);
@@ -823,11 +833,11 @@ public class SettingsPageActivity extends BaseWatchActivity {
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(android.view.Gravity.CENTER_VERTICAL);
         row.setPadding(dpToPx(16), dpToPx(7), dpToPx(16), dpToPx(7));
-        row.setMinimumHeight(dpToPx(46));
+        row.setMinimumHeight(dpToPx(52));
         row.setBackground(rippleBackground());
         LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        rp.bottomMargin = dpToPx(4);
+        rp.bottomMargin = dpToPx(6);
         row.setLayoutParams(rp);
         row.setClickable(true);
         row.setFocusable(true);
@@ -883,11 +893,11 @@ public class SettingsPageActivity extends BaseWatchActivity {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.VERTICAL);
         row.setPadding(dpToPx(16), dpToPx(7), dpToPx(16), dpToPx(7));
-        row.setMinimumHeight(dpToPx(48));
+        row.setMinimumHeight(dpToPx(52));
         row.setBackground(rippleBackground());
         LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        rp.bottomMargin = dpToPx(4);
+        rp.bottomMargin = dpToPx(6);
         row.setLayoutParams(rp);
         row.setClickable(true);
         row.setFocusable(true);
@@ -930,7 +940,7 @@ public class SettingsPageActivity extends BaseWatchActivity {
         TextView s = new TextView(this);
         s.setText(text);
         s.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurfaceVariant(this));
-        s.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 10);
+        s.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 10.5f);
         s.setPadding(0, dpToPx(2), 0, 0);
         if (!foldable || text.length() < SHORT_DESC_MAX) {
             s.setSingleLine(true);
@@ -962,10 +972,10 @@ public class SettingsPageActivity extends BaseWatchActivity {
         }
         android.graphics.drawable.GradientDrawable body = new android.graphics.drawable.GradientDrawable();
         body.setColor(0xFF1E1F24);
-        body.setCornerRadius(dpToPx(14));
+        body.setCornerRadius(dpToPx(20));
         android.graphics.drawable.GradientDrawable mask = new android.graphics.drawable.GradientDrawable();
         mask.setColor(0xFFFFFFFF);
-        mask.setCornerRadius(dpToPx(14));
+        mask.setCornerRadius(dpToPx(20));
         android.graphics.drawable.RippleDrawable ripple =
                 new android.graphics.drawable.RippleDrawable(
                         android.content.res.ColorStateList.valueOf(
