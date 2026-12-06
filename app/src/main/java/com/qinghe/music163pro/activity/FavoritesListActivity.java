@@ -46,6 +46,8 @@ public class FavoritesListActivity extends BaseWatchActivity implements Favorite
     private ViewPager2 vpFavoritesTabs;
     private TextView tvFavTitle;
     private String favInfoText = "";
+    /** 标题的原始字号（px），缩放以它为基准，避免越缩越小。 */
+    private float favTitleBasePx;
     /** 每页最近一次回写的摘要（切页时直接取用，避免显示上一页的数字）。 */
     private final String[] pageSummaries = new String[PAGE_NAMES.length];
 
@@ -60,20 +62,18 @@ public class FavoritesListActivity extends BaseWatchActivity implements Favorite
         View titleBar = findViewById(R.id.layout_fav_title_bar);
         WatchBackButton.applySingleRowTitleBarInset(this, titleBar);
 
-        // 2026-12-06：参考 M3E 收藏页的「播放全部」（单曲页可用）
-        View btnPlayAll = findViewById(R.id.btn_fav_play_all);
-        if (btnPlayAll != null) {
-            btnPlayAll.setOnClickListener(v -> {
-                FavoritesPageFragment<?> page = currentPage();
-                if (page instanceof FavoritesSongsFragment) {
-                    ((FavoritesSongsFragment) page).playAll();
-                } else {
-                    com.qinghe.music163pro.util.UiKit.toast(this, "该页暂不支持播放全部");
+        tvFavTitle = findViewById(R.id.tv_favorites_title);
+        if (tvFavTitle != null) {
+            // 2026-12-07：标题在「返回按钮右缘 ↔ 右上角 ☰ 左缘」之间居中
+            favTitleBasePx = tvFavTitle.getTextSize();
+            WatchBackButton.centerTitleBetweenActions(this, titleBar, tvFavTitle, dpToPx(30));
+            // 首次布局前量不出可用宽度；宽度一变就重算一次字号（放不下时等比缩，不省略）
+            tvFavTitle.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, orr, ob) -> {
+                if ((r - l) != (orr - ol)) {
+                    fitFavTitle();
                 }
             });
         }
-
-        tvFavTitle = findViewById(R.id.tv_favorites_title);
         View btnMenu = findViewById(R.id.btn_fav_menu);
         if (btnMenu != null) {
             btnMenu.setOnClickListener(v -> showFavoritesMenu());
@@ -139,21 +139,28 @@ public class FavoritesListActivity extends BaseWatchActivity implements Favorite
         // 2026-11-28：「单曲」页多一项按字母跳转（歌单/专辑页条目少，不需要）
         final boolean songsTab = currentPage() instanceof FavoritesSongsFragment;
         final java.util.List<String> actions = new java.util.ArrayList<>();
+        // 2026-12-07：标题栏原来并排两个图标（▶ 播放全部 + ☰），加上返回按钮和标题在
+        // 378px 的表盘上太挤 —— ▶ 收进菜单第一项，顶栏只留 ☰。
+        if (songsTab) {
+            actions.add("播放全部");
+        }
         actions.add("刷新收藏");
         if (songsTab) {
             actions.add("按字母跳转");
         }
         WatchMenuDialog.show(this, getString(R.string.favorites),
                 actions.toArray(new String[0]), which -> {
-                    if (which == 0) {
-                        FavoritesPageFragment<?> page = currentPage();
+                    String action = actions.get(which);
+                    FavoritesPageFragment<?> page = currentPage();
+                    if ("播放全部".equals(action)) {
+                        if (page instanceof FavoritesSongsFragment) {
+                            ((FavoritesSongsFragment) page).playAll();
+                        }
+                    } else if ("刷新收藏".equals(action)) {
                         if (page != null) {
                             page.refresh();
                         }
-                        return;
-                    }
-                    FavoritesPageFragment<?> page = currentPage();
-                    if (page instanceof FavoritesSongsFragment) {
+                    } else if (page instanceof FavoritesSongsFragment) {
                         ((FavoritesSongsFragment) page).openLetterPicker();
                     }
                 });
@@ -176,8 +183,38 @@ public class FavoritesListActivity extends BaseWatchActivity implements Favorite
         if (tvFavTitle == null) {
             return;
         }
-        // 标题空间只有约 190px，直接用页名+数量，不再重复「收藏」前缀
+        // 标题空间很窄（返回按钮占位 + 右侧两个动作图标），直接用页名+数量，不重复「收藏」前缀；
+        // 仍放不下就等比缩字号（下限 11sp），不要出现「单曲 · 8…」这种半截信息
         tvFavTitle.setText(favInfoText.isEmpty() ? "收藏" : favInfoText);
+        fitFavTitle();
+    }
+
+    /**
+     * 标题放不下就等比缩字号（下限 11sp）。
+     *
+     * <p>这一页标题同时要避开浮动返回按钮、又要给右侧 ▶ / ☰ 让位，实际只剩一百来像素，
+     * 「单曲 · 8 首」在 18sp 下必然被省略成「单曲 · …」—— 缩字号比丢信息好。</p>
+     */
+    private void fitFavTitle() {
+        if (tvFavTitle == null || favTitleBasePx <= 0f) {
+            return;
+        }
+        int avail = tvFavTitle.getWidth()
+                - tvFavTitle.getPaddingStart() - tvFavTitle.getPaddingEnd();
+        CharSequence text = tvFavTitle.getText();
+        if (avail <= 0 || text == null || text.length() == 0) {
+            return;
+        }
+        tvFavTitle.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, favTitleBasePx);
+        float need = tvFavTitle.getPaint().measureText(text.toString());
+        if (need <= avail) {
+            return;
+        }
+        float min = android.util.TypedValue.applyDimension(
+                android.util.TypedValue.COMPLEX_UNIT_SP, 11f,
+                getResources().getDisplayMetrics());
+        tvFavTitle.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,
+                Math.max(min, favTitleBasePx * avail / need));
     }
 
     /** 当前可见页的 Fragment（ViewPager2 的页在 FragmentStateAdapter 里带 tag，但直接按页序号找更稳）。 */

@@ -91,6 +91,35 @@ public final class WatchBackButton {
     }
 
     /**
+     * 把标题**居中**在「返回按钮右缘 ↔ 右侧动作图标左缘」之间（2026-12-07 需求方口径）。
+     *
+     * <p>为什么不是简单 {@code gravity=center}：那样标题会在整屏宽度上居中，
+     * 长一点的标题（「我的歌单」）就会顶到右上角的 ☰ 上。这里把标题的可用宽度
+     * 收成「按钮右侧 ~ 动作图标左侧」这一段，再在这段里居中 —— 空间够就居中，
+     * 不够才由 {@link TextView} 自己省略。</p>
+     *
+     * @param titleBar           标题栏容器（用来扣掉它已有的 paddingStart，避免避让叠加两次）
+     * @param endActionWidthPx   右侧动作图标的总宽（px），没有则传 0
+     */
+    public static void centerTitleBetweenActions(Activity activity, View titleBar,
+                                                TextView title, int endActionWidthPx) {
+        if (activity == null || title == null) {
+            return;
+        }
+        title.setGravity(Gravity.CENTER | Gravity.CENTER_VERTICAL);
+        ViewGroup.LayoutParams raw = title.getLayoutParams();
+        if (!(raw instanceof ViewGroup.MarginLayoutParams)) {
+            return;
+        }
+        ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) raw;
+        int margin = buttonMargin(activity);
+        int barPadStart = titleBar != null ? titleBar.getPaddingStart() : 0;
+        lp.setMarginStart(Math.max(0, buttonSize(activity) + margin - barPadStart));
+        lp.setMarginEnd(endActionWidthPx > 0 ? endActionWidthPx + margin : margin);
+        title.setLayoutParams(lp);
+    }
+
+    /**
      * 只做**竖直**避让时，标题行该占的高度（横向不避让）。
      *
      * <p>有些页面的标题是居中的、下面的标签行又要占满整行宽度（「收藏」「我的歌单」），

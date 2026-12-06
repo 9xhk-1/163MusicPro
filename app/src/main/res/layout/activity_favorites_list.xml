@@ -37,21 +37,9 @@
             android:textStyle="bold" />
 
         <ImageView
-            android:id="@+id/btn_fav_play_all"
-            android:layout_width="34dp"
-            android:layout_height="34dp"
-            android:background="@drawable/bg_selectable_rounded"
-            android:clickable="true"
-            android:contentDescription="播放全部"
-            android:focusable="true"
-            android:padding="7dp"
-            android:src="@drawable/ic_play_arrow"
-            app:tint="?attr/colorOnSurfaceVariant" />
-
-        <ImageView
             android:id="@+id/btn_fav_menu"
-            android:layout_width="34dp"
-            android:layout_height="34dp"
+            android:layout_width="30dp"
+            android:layout_height="30dp"
             android:background="@drawable/bg_selectable_rounded"
             android:clickable="true"
             android:contentDescription="更多"

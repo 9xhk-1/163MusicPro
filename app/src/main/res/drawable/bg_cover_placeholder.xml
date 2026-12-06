@@ -1,20 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  封面占位（2026-12-07）：没有封面图、也没在设置里指定「默认封面」时用它兜底。
+  封面占位底（2026-12-07）：没有封面图、也没在设置里指定「默认封面」时用它兜底。
 
-  以前这种情况 ImageView 是一片空白 —— 列表左侧留一个黑窟窿，行高看着也不齐。
-  这里给同圆角的底色 + 居中一个低对比音符，让「没有封面」也成为一个明确的视觉状态。
+  底色用<b>主题色淡底</b>（colorAccentSoft），再叠一个主色音符（音符由代码 tint，
+  见 NetworkImageLoader.showCoverPlaceholder）—— 之前是纯灰，整个列表像一张黑白照片。
 -->
-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item>
-        <shape android:shape="rectangle">
-            <solid android:color="#1A1B20" />
-            <corners android:radius="@dimen/m3_corner_s" />
-        </shape>
-    </item>
-    <item
-        android:width="26dp"
-        android:height="26dp"
-        android:drawable="@drawable/ic_music_note_muted"
-        android:gravity="center" />
-</layer-list>
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="?attr/colorAccentSoft" />
+    <corners android:radius="@dimen/m3_corner_s" />
+</shape>

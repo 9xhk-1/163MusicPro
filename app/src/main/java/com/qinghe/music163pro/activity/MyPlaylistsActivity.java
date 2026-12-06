@@ -64,6 +64,9 @@ public class MyPlaylistsActivity extends BaseWatchActivity implements MyPlaylist
         // 标题栏 = 单行「标题 + ☰ 菜单」（新口径：标题与按钮同一行、更多用矢量图标）
         View titleBar = findViewById(R.id.layout_my_playlists_title_bar);
         WatchBackButton.applySingleRowTitleBarInset(this, titleBar);
+        // 2026-12-07：标题在「返回按钮右缘 ↔ 右上角 ☰ 左缘」之间居中 —— 直接整屏居中会顶到 ☰
+        android.widget.TextView myTitle = findViewById(R.id.tv_my_playlists_title);
+        WatchBackButton.centerTitleBetweenActions(this, titleBar, myTitle, dpToPx(40));
 
         tvMyPlaylistsInfo = findViewById(R.id.tv_my_playlists_info);
         View btnMenu = findViewById(R.id.btn_my_playlists_menu);

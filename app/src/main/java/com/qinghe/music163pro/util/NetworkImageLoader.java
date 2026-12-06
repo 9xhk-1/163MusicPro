@@ -99,6 +99,52 @@ public final class NetworkImageLoader {
      * 大图，缩到缩略图尺寸后圆角被同比缩小（需求方 2026-11-14 截图：歌单封面圆角明显
      * 小于卡片）。改用 clipToOutline：View 级裁剪与 Bitmap 尺寸无关，显示圆角恒定。</p>
      */
+    /**
+     * 占位封面：主题色淡底 + 主色音符（2026-12-07）。
+     *
+     * <p>纯灰占位在深色表盘上整页发灰，看不出品牌色；这里把「没有封面」做成一个
+     * 有主题色的确定状态，同时 <b>不</b> 用默认封面图（用户没设就还是想看到占位）。</p>
+     *
+     * <p>padding / scaleType 只在第一次切换时改（recycled view 重复设置会触发无谓的
+     * requestLayout，几千首时是明显的滚动掉帧源）。</p>
+     */
+    private static void showCoverPlaceholder(ImageView imageView) {
+        if (imageView.getScaleType() != ImageView.ScaleType.CENTER_INSIDE) {
+            imageView.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+            // 首次绑定时还没布局（宽高为 0），用 LayoutParams 里的固定边长换算，
+            // 否则会退化成「按 8dp 兜底」，占位音符就比真封面还大一号
+            int side = Math.min(imageView.getWidth(), imageView.getHeight());
+            if (side <= 0 && imageView.getLayoutParams() != null) {
+                side = imageView.getLayoutParams().width;
+            }
+            if (side <= 0) {
+                side = Math.round(40 * imageView.getResources().getDisplayMetrics().density);
+            }
+            int pad = Math.round(side * 0.28f);
+            imageView.setPadding(pad, pad, pad, pad);
+            imageView.setBackgroundResource(
+                    com.qinghe.music163pro.R.drawable.bg_cover_placeholder);
+        }
+        imageView.setImageResource(com.qinghe.music163pro.R.drawable.ic_music_note);
+        imageView.setImageTintList(android.content.res.ColorStateList.valueOf(
+                com.qinghe.music163pro.util.ThemeManager.accentColor(imageView.getContext())));
+    }
+
+    /** 恢复成「能显示真封面」的状态（缩放类型 / 内边距 / 着色 / 圆角底都要还原）。 */
+    private static void resetCoverImage(ImageView imageView) {
+        if (imageView.getScaleType() != ImageView.ScaleType.CENTER_CROP) {
+            imageView.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            imageView.setPadding(0, 0, 0, 0);
+        }
+        if (imageView.getImageTintList() != null) {
+            imageView.setImageTintList(null);
+        }
+        if (imageView.getBackground() == null) {
+            imageView.setBackgroundResource(
+                    com.qinghe.music163pro.R.drawable.bg_cover_rounded);
+        }
+    }
+
     private static void applyRoundedOutline(ImageView imageView) {
         // convertView 复用时已设置过：直接跳过，避免每次 getView 都触发
         // setBackgroundResource 的 drawable 创建 + requestLayout（列表滚动会明显变慢）
@@ -125,19 +171,17 @@ public final class NetworkImageLoader {
         imageView.setImageDrawable(null);
         if (imageUrl == null || imageUrl.trim().isEmpty()) {
             // 需求 2026-11-21 任务 4：没有封面 URL 时直接用「默认封面」；
-            // 2026-12-07：连默认封面都没设置时，也别留一个黑窟窿 —— 用占位底（底色 + 居中音符）
+            // 2026-12-07：连默认封面都没设置时也别留黑窟窿 —— 用「主题色淡底 + 主色音符」占位
             Bitmap dc = DefaultCover.load(imageView.getContext());
             if (dc != null) {
+                resetCoverImage(imageView);
                 imageView.setImageBitmap(dc);
                 return;
             }
-            imageView.setImageDrawable(null);
-            imageView.setBackgroundResource(com.qinghe.music163pro.R.drawable.bg_cover_placeholder);
+            showCoverPlaceholder(imageView);
             return;
         }
-        if (imageView.getBackground() != null) {
-            imageView.setBackgroundResource(com.qinghe.music163pro.R.drawable.bg_cover_rounded);
-        }
+        resetCoverImage(imageView);
         Bitmap cached = MEMORY_CACHE.get(imageUrl);
         if (cached != null) {
             imageView.setImageBitmap(cached);

@@ -224,7 +224,7 @@ public abstract class FavoritesPageFragment<T> extends Fragment {
         }
         Host h = host();
         if (h != null) {
-            h.onFavoritesPageSummary(pageIndex(), pageName() + " · " + text);
+            h.onFavoritesPageSummary(pageIndex(), pageName() + " " + text);
         }
     }
 
@@ -270,14 +270,14 @@ public abstract class FavoritesPageFragment<T> extends Fragment {
         Host h = host();
         if (h != null) {
             // 数字与量词之间留一个空格，与下载页的「71 首」信息行保持同一排版。
-            h.onFavoritesPageSummary(pageIndex(), pageName() + " · " + items.size() + " " + countUnit());
+            h.onFavoritesPageSummary(pageIndex(), pageName() + " " + items.size() + countUnit());
         }
     }
 
     protected final void reportLoading() {
         Host h = host();
         if (h != null) {
-            h.onFavoritesPageSummary(pageIndex(), pageName() + " · 加载中…");
+            h.onFavoritesPageSummary(pageIndex(), pageName() + " 加载中…");
         }
     }
 
