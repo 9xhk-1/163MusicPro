@@ -107,6 +107,33 @@ public class SettingsPageActivity extends BaseWatchActivity {
 
     /** 「更新方式」行的说明文字，选中后原地刷新。 */
     private TextView updatePolicyRow;
+    /** 「更多页样式」行的副标题（选中后原地刷新）。 */
+    private TextView moreViewModeRow;
+
+    /**
+     * 「更多」页的呈现方式（2026-12-07 从「编辑更多页面」挪到这里）。
+     *
+     * <p>磁贴一屏放得下 9~12 个入口、标签只有 4 个字；M3E 列表一行一个、名称完整。
+     * 两种共用同一份显隐与排序，切换只换渲染，所以放在「外观与显示」比放在编辑页更合理。</p>
+     */
+    private void addMoreViewModeRow() {
+        moreViewModeRow = addRefreshableRow("更多页样式",
+                com.qinghe.music163pro.util.MoreMenuPreferences.isListView(this) ? "M3E 列表" : "磁贴",
+                () -> com.qinghe.music163pro.util.WatchMenuDialog.show(this, "更多页样式",
+                        new String[]{"磁贴（默认，一屏 9~12 个）", "M3E 列表（一行一个，名称完整）"},
+                        which -> {
+                            com.qinghe.music163pro.util.MoreMenuPreferences.setListView(this, which == 1);
+                            refreshMoreViewModeRow();
+                        }));
+    }
+
+    private void refreshMoreViewModeRow() {
+        if (moreViewModeRow == null) {
+            return;
+        }
+        moreViewModeRow.setText(com.qinghe.music163pro.util.MoreMenuPreferences.isListView(this)
+                ? "M3E 列表" : "磁贴");
+    }
 
     // ==================== 外观与显示 ====================
 
@@ -118,6 +145,7 @@ public class SettingsPageActivity extends BaseWatchActivity {
                 startActivity(new Intent(this, BackgroundHubActivity.class)));
 
         addSection("界面");
+        addMoreViewModeRow();
         addRow("界面缩放", com.qinghe.music163pro.util.UiScale.getDpi(this) + " dpi", () -> {
             com.qinghe.music163pro.util.WatchPopup.input(this, "界面缩放（dpi）",
                     "320 为原始大小；确认后自动保存并生效", "dpi",
@@ -753,6 +781,14 @@ public class SettingsPageActivity extends BaseWatchActivity {
     /** 小标题（需求 2026-11-21：设置页冗余标题已清理，不再渲染；方法保留避免改调用点）。 */
     private void addSection(String name) {
         // no-op
+    }
+
+    /** 加一行并返回它的副标题 TextView，便于原地刷新（不重建整页）。 */
+    private TextView addRefreshableRow(String title, String sub, Runnable action) {
+        LinearLayout row = buildRow(title, sub);
+        row.setOnClickListener(v -> action.run());
+        container.addView(row);
+        return (TextView) row.getChildAt(row.getChildCount() - 1);
     }
 
     private void addRow(String title, String sub, Runnable action) {

@@ -71,7 +71,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="12dp"
-                    android:text="本机音乐"
+                    android:text="音乐库"
                     android:textColor="?attr/colorOnSurface"
                     android:textSize="@dimen/watch_text_item" android:singleLine="true"
      android:ellipsize="end"

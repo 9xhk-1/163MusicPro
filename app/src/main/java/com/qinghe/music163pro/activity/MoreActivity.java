@@ -313,7 +313,9 @@ public class MoreActivity extends BaseWatchActivity {
         row.setOrientation(android.widget.LinearLayout.HORIZONTAL);
         row.setGravity(android.view.Gravity.CENTER_VERTICAL);
         row.setMinimumHeight(dpToPx(52));
-        row.setPadding(dpToPx(12), dpToPx(6), dpToPx(10), dpToPx(6));
+        // 圆底图标 32dp 居中在 52dp 行里 => 上下各 10dp；左侧留同样的 10dp，
+        // 让图标与行边的距离在上下左右三个方向一致（原来左 12 上 6，图标贴着左边）
+        row.setPadding(dpToPx(10), dpToPx(6), dpToPx(10), dpToPx(6));
         row.setBackgroundResource(com.qinghe.music163pro.R.drawable.bg_card_row);
         android.widget.LinearLayout.LayoutParams lp = new android.widget.LinearLayout.LayoutParams(
                 android.view.ViewGroup.LayoutParams.MATCH_PARENT,
@@ -353,14 +355,7 @@ public class MoreActivity extends BaseWatchActivity {
         tlp.setMarginStart(dpToPx(10));
         row.addView(title, tlp);
 
-        android.widget.ImageView chevron = new android.widget.ImageView(this);
-        chevron.setLayoutParams(new android.widget.LinearLayout.LayoutParams(dpToPx(16), dpToPx(16)));
-        chevron.setImageResource(com.qinghe.music163pro.R.drawable.ic_arrow_back);
-        chevron.setRotation(180f);
-        chevron.setImageAlpha(0x66);
-        chevron.setImageTintList(android.content.res.ColorStateList.valueOf(
-                com.qinghe.music163pro.util.ThemeManager.onSurfaceVariant(this)));
-        row.addView(chevron);
+        // 2026-12-07 需求方：尾部箭头去掉 —— 整行都是可点的，箭头只是噪音
         return row;
     }
 

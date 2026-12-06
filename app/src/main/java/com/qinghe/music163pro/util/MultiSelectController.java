@@ -209,13 +209,43 @@ public final class MultiSelectController {
 
         // 2026-11-28：滚动列表时把动作按钮区收起来，只看得到「已选 N 首 / 取消」；
         // 停下来再展开。走分发器而不是 setOnScrollListener，避免顶掉封面按需加载。
+        // 2026-12-07 需求方口径：**向下翻动时收起，停止 2s 或向上翻动时弹出**。
+        // 原来只收「动作按钮那排」、停手立刻摊开，滚动过程中底部一直占着一行。
         ListScrollDispatcher.add(listView, new ListScrollDispatcher.Listener() {
+            private int lastFirstVisible = -1;
+
             @Override
             public void onScrollStateChanged(AbsListView view, int scrollState) {
                 if (!selectionMode) {
                     return;
                 }
-                setActionsCollapsed(scrollState != AbsListView.OnScrollListener.SCROLL_STATE_IDLE);
+                if (scrollState == AbsListView.OnScrollListener.SCROLL_STATE_IDLE) {
+                    scheduleExpandAfterIdle();
+                } else {
+                    cancelPendingExpand();
+                }
+            }
+
+            @Override
+            public void onScroll(AbsListView view, int firstVisibleItem,
+                                 int visibleItemCount, int totalItemCount) {
+                if (!selectionMode) {
+                    lastFirstVisible = firstVisibleItem;
+                    return;
+                }
+                if (lastFirstVisible < 0 || firstVisibleItem == lastFirstVisible) {
+                    // 刚进多选 / 位置没变（含程序化布局触发的回调）：不收起，
+                    // 否则一长按动作栏就自己躲起来了
+                    lastFirstVisible = firstVisibleItem;
+                    return;
+                }
+                boolean scrollingUp = firstVisibleItem < lastFirstVisible;
+                lastFirstVisible = firstVisibleItem;
+                if (scrollingUp) {
+                    expandActions();      // 往上翻 = 想看底部的操作，直接给出来
+                } else {
+                    collapseActions();    // 往下翻 = 在看列表，先让开
+                }
             }
         });
     }
@@ -358,35 +388,16 @@ public final class MultiSelectController {
 
         LinearLayout bar = new LinearLayout(activity);
         bar.setOrientation(LinearLayout.VERTICAL);
-        bar.setBackground(com.qinghe.music163pro.util.UiKit.roundedFill(bar.getContext(), 0xF21E1E1E));
-        bar.setPadding(px(6), px(4), px(6), px(5));
+        GradientDrawable barBg = new GradientDrawable();
+        barBg.setColor(0xFF23232B);
+        barBg.setCornerRadius(UiKit.dp(activity, 18));
+        bar.setBackground(barBg);
+        bar.setPadding(px(10), px(5), px(8), px(5));
         bar.setClickable(true);
 
         bar.addView(buildHeaderRow());
 
-        // 2026-11-28：动作按钮**只占底下一排**（需求方：原来两列三行占了半个屏幕）。
-        // 横向空间不够时靠 shortLabel() 把长标签压到 2~3 字，而不是折行堆高。
-        actionsContainer = new LinearLayout(activity);
-        actionsContainer.setOrientation(LinearLayout.HORIZONTAL);
-        final int perRow = Integer.MAX_VALUE;
-        // 2026-11-28：按钮**直接**挂在横向容器下。
-        // 之前外面还套了一层「行」，行在横向容器里是 WRAP_CONTENT，按钮的 weight=1 失效，
-        // 每个按钮只剩图标那点宽度（实测 19px），文字全被截断 —— 这一层必须去掉。
-        actionsContainer.setLayoutParams(new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        for (int i = 0; i < actions.size(); i++) {
-            actionsContainer.addView(buildActionButton(actions.get(i)));
-        }
-        // 最后一个动作按钮不需要右边距，避免动作栏右侧留白。
-        View last = actionsContainer.getChildAt(actionsContainer.getChildCount() - 1);
-        if (last != null) {
-            ViewGroup.LayoutParams raw = last.getLayoutParams();
-            if (raw instanceof LinearLayout.LayoutParams) {
-                ((LinearLayout.LayoutParams) raw).rightMargin = 0;
-                last.setLayoutParams(raw);
-            }
-        }
-        bar.addView(actionsContainer);
+
 
         // 参数必须在 addView 时一起传：先 setLayoutParams 再 addView 在部分容器上会被重新生成，
         // 结果就是「gravity=BOTTOM」丢失、动作条跑到屏幕顶部（两行版本实机复现）。
@@ -464,11 +475,20 @@ public final class MultiSelectController {
         if (collapsedHandle != null) {
             collapsedHandle.setVisibility(View.VISIBLE);
         }
+    }
+
+    /** 停止滚动后 AUTO_EXPAND_MS（2s）无操作就把动作栏弹回来。 */
+    private void scheduleExpandAfterIdle() {
+        cancelPendingExpand();
+        autoExpandTask = this::expandActions;
+        collapseHandler.postDelayed(autoExpandTask, AUTO_EXPAND_MS);
+    }
+
+    private void cancelPendingExpand() {
         if (autoExpandTask != null) {
             collapseHandler.removeCallbacks(autoExpandTask);
+            autoExpandTask = null;
         }
-        autoExpandTask = () -> expandActions();
-        collapseHandler.postDelayed(autoExpandTask, AUTO_EXPAND_MS);
     }
 
     /** 展开：收起手柄隐藏，恢复完整动作栏。 */
@@ -500,12 +520,22 @@ public final class MultiSelectController {
         header.addView(headerView, new LinearLayout.LayoutParams(
                 0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
+        // 2026-12-07 M3E：原来横排 4 个「图标 + 小字」格子，一屏底部被占掉半行且参差；
+        // 现在只留一个「操作」胶囊，点开是同一组动作的菜单（收藏 / 下一首播放 / 加歌单 / 移出列表）。
+        actionsContainer = new LinearLayout(activity);
+        actionsContainer.setOrientation(LinearLayout.HORIZONTAL);
+        actionsContainer.setGravity(Gravity.CENTER_VERTICAL);
+        actionsContainer.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        actionsContainer.addView(buildActionsPill());
+        header.addView(actionsContainer);
+
         TextView cancel = new TextView(activity);
         cancel.setText(R.string.multi_select_cancel);
-        cancel.setTextSize(TypedValue.COMPLEX_UNIT_PX, px(14));
-        cancel.setTextColor(ThemeManager.accentColor(activity));
+        cancel.setTextSize(TypedValue.COMPLEX_UNIT_PX, px(13));
+        cancel.setTextColor(com.qinghe.music163pro.util.ThemeManager.onSurfaceVariant(activity));
         cancel.setGravity(Gravity.CENTER);
-        cancel.setPadding(px(12), px(4), px(8), px(4));
+        cancel.setPadding(px(10), px(4), px(2), px(4));
         cancel.setClickable(true);
         cancel.setFocusable(true);
         cancel.setOnClickListener(new View.OnClickListener() {
@@ -537,6 +567,43 @@ public final class MultiSelectController {
         if (label.contains("下载")) return "下载";
         if (label.contains("移出")) return "移出";
         return label.length() > 2 ? label.substring(0, 2) : label;
+    }
+
+    /** 单个「操作」胶囊：点开弹出动作菜单（M3E 口径，动作栏只保留这一个按钮）。 */
+    private View buildActionsPill() {
+        int accent = com.qinghe.music163pro.util.ThemeManager.accentColor(activity);
+        TextView pill = new TextView(activity);
+        pill.setText("操作");
+        pill.setTextSize(TypedValue.COMPLEX_UNIT_PX, px(13));
+        pill.setTextColor(accent);
+        pill.setGravity(Gravity.CENTER);
+        pill.setPadding(px(14), px(5), px(14), px(5));
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(com.qinghe.music163pro.util.UiKit.withAlpha(accent, 0x2E));
+        bg.setCornerRadius(UiKit.dp(activity, 999));
+        pill.setBackground(bg);
+        pill.setClickable(true);
+        pill.setFocusable(true);
+        pill.setOnClickListener(v -> showActionsMenu());
+        return pill;
+    }
+
+    /** 动作菜单：把 callback 声明的动作原样列出来，选中后走同一个 performAction。 */
+    private void showActionsMenu() {
+        if (actions.isEmpty()) {
+            return;
+        }
+        String[] labels = new String[actions.size()];
+        for (int i = 0; i < actions.size(); i++) {
+            labels[i] = actions.get(i).label;
+        }
+        com.qinghe.music163pro.util.WatchMenuDialog.show(activity,
+                "已选 " + selectedPositions.size() + " 项", labels,
+                which -> {
+                    if (which >= 0 && which < actions.size()) {
+                        performAction(actions.get(which));
+                    }
+                });
     }
 
     private View buildActionButton(final Action action) {
