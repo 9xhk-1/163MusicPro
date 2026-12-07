@@ -1732,14 +1732,27 @@ const AudioFingerprintRuntime = () => {
 // This is probably not what actually happened, but
 // for now, everytime an FP is generated, the entire
 // WASM module is reloaded as a workaround
+// 2026-12-07：WASM runtime 单例化。原实现每次 GenerateFP 都重新实例化
+// 308KB WASM，在手表 WebView 上既慢又容易初始化挂死。常驻 WebView 里
+// runtime 只需初始化一次，后续识别直接复用，大幅减少对 WebView 的依赖。
+var _runtimePromise = null
 function instantiateRuntime() {
-  return new Promise((resolve, reject) => {
+  if (_runtimePromise) return _runtimePromise
+  _runtimePromise = new Promise((resolve, reject) => {
     const fpRuntime = AudioFingerprintRuntime()
+    var tries = 0
     var monitor = setInterval(() => {
-      if (typeof fpRuntime.ExtractQueryFP == 'function')
-        clearInterval(monitor) || resolve(fpRuntime)
-    })
+      if (typeof fpRuntime.ExtractQueryFP == 'function') {
+        clearInterval(monitor)
+        resolve(fpRuntime)
+      } else if (++tries >= 80) { // 80 * 100ms = 8s
+        clearInterval(monitor)
+        _runtimePromise = null // 允许下次重试
+        reject(new Error('AFP 运行时初始化超时'))
+      }
+    }, 100)
   })
+  return _runtimePromise
 }
 
 function GenerateFP(floatArray) {
