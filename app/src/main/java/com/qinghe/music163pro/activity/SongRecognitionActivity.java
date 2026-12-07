@@ -320,10 +320,14 @@ public class SongRecognitionActivity extends BaseWatchActivity {
                     audioRecord = null;
                     return null;
                 }
-                // These effects are optional on Android watches, but when available
-                // they further reduce echo/noise so the recorder is less likely to
-                // pick up the watch speaker output during recognition.
-                enableAudioEffects(audioRecord.getAudioSessionId());
+                // 2026-12-07 准度优化：故意不启用 AEC / NoiseSuppressor。
+                // 网易官方 audio/match demo（api-enhanced/public/audio_match_demo）
+                // 明确设置 echoCancellation:false / autoGainControl:false /
+                // noiseSuppression:false。 NoiseSuppressor 是按「人声」模型训练的，
+                // 会把音乐当噪声削弱；AEC 会把外部声源里的部分频率当回声抵消。
+                // 两者都会破坏音频指纹依赖的频谱峰，是准度的主要杀手。
+                // 播放在本页录音前已 pause（pausePlaybackIfNeeded），也没有自播放要消除。
+                // enableAudioEffects(audioRecord.getAudioSessionId());
                 audioRecord.startRecording();
             }
 

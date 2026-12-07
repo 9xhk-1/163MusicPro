@@ -21,28 +21,58 @@
             return value >= 0x8000 ? value - 0x10000 : value;
         }
 
+        // 2026-12-07 准度优化：16k -> 8k 改为窗化 sinc 低通 + 抽取（抗混叠）。
+        // 旧的「相邻两点平均」只是 2-tap 滑动平均，滚降极慢，4k~8k 的高频会折叠回
+        // 0~4k 造成混叠失真；而网易 AFP 指纹正是从频谱峰提取特征的，混叠直接伤准度。
+        // 33 tap Blackman 窗 sinc 低通截止 0.25*fs(=16k 时为 4kHz，正好是 8k 的
+        // Nyquist)，先把带外滤掉再 2:1 抽取，是标准的抗混叠降采样。
+        var _halfbandTaps = null;
+        function getHalfbandTaps() {
+            if (_halfbandTaps) return _halfbandTaps;
+            var N = 33;
+            var taps = new Float64Array(N);
+            var fc = 0.28; // 归一截止：4kHz(-1.4dB)/5kHz(-18dB)，留足音乐高频又抗混叠
+            var sum = 0;
+            for (var i = 0; i < N; i++) {
+                var n = i - (N - 1) / 2;
+                var s = (n === 0) ? 2 * fc : Math.sin(2 * Math.PI * fc * n) / (Math.PI * n);
+                var w = 0.42 - 0.5 * Math.cos(2 * Math.PI * i / (N - 1))
+                      + 0.08 * Math.cos(4 * Math.PI * i / (N - 1));
+                taps[i] = s * w;
+                sum += taps[i];
+            }
+            for (var i = 0; i < N; i++) taps[i] /= sum; // unity DC gain
+            _halfbandTaps = taps;
+            return taps;
+        }
+
         function pcm16Base64To8kFloatArray(base64) {
             var binary = atob(base64 || '');
             var inputSamples = Math.floor(binary.length / 2);
             if (inputSamples <= 0) {
                 return new Float32Array(0);
             }
+            var src = new Float32Array(inputSamples);
+            for (var i = 0; i < inputSamples; i++) {
+                src[i] = readPcm16Sample(binary, i * 2) / 32768;
+            }
+            var taps = getHalfbandTaps();
+            var N = taps.length;
+            var half = (N - 1) >> 1;
             var outputSamples = Math.max(1, Math.ceil(inputSamples / 2));
             var result = new Float32Array(outputSamples);
-            // The reference demo resamples to 8k before fingerprinting.
-            // For the fixed 16k mono recorder here, averaging adjacent samples keeps the
-            // pipeline lightweight on watch hardware while matching the expected input rate.
-            for (var i = 0, out = 0; out < outputSamples; out++, i += 2) {
-                var first = readPcm16Sample(binary, i * 2);
-                var mixed = first;
-                if (i + 1 < inputSamples) {
-                    var second = readPcm16Sample(binary, (i + 1) * 2);
-                    mixed = (first + second) / 2;
+            for (var out = 0; out < outputSamples; out++) {
+                var center = out * 2;
+                var acc = 0;
+                for (var k = 0; k < N; k++) {
+                    var idx = center + k - half;
+                    var v;
+                    if (idx < 0) v = src[0];
+                    else if (idx >= inputSamples) v = src[inputSamples - 1];
+                    else v = src[idx];
+                    acc += v * taps[k];
                 }
-                var normalized = mixed / 32768;
-                if (normalized > 1) normalized = 1;
-                if (normalized < -1) normalized = -1;
-                result[out] = normalized;
+                result[out] = acc;
             }
             return result;
         }
