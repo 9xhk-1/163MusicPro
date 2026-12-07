@@ -45,6 +45,18 @@ public class MusicCloudActivity extends BaseWatchActivity {
         // 标题栏要撑到浮动返回按钮的占位高度，否则按钮会压住列表第一行的封面
         com.qinghe.music163pro.util.WatchBackButton.applyTitleBarInset(
                 this, findViewById(R.id.tv_cloud_title));
+        // 2026-12-07：标题在「返回按钮 ↔ 右上角 ☰」之间居中
+        View titleBar = findViewById(R.id.layout_cloud_title_bar);
+        TextView tvTitle = findViewById(R.id.tv_cloud_title);
+        if (titleBar != null && tvTitle != null) {
+            com.qinghe.music163pro.util.WatchBackButton.centerTitleBetweenActions(
+                    this, titleBar, tvTitle, dpToPx(30));
+        }
+        View btnMenu = findViewById(R.id.btn_cloud_menu);
+        if (btnMenu != null) {
+            btnMenu.setOnClickListener(v -> com.qinghe.music163pro.util.WatchMenuDialog.show(
+                    this, "音乐云盘", new String[]{"刷新"}, which -> loadCloudItems()));
+        }
 
         tvStatus = findViewById(R.id.tv_cloud_status);
         ListView listView = findViewById(R.id.lv_cloud_items);

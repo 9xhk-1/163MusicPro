@@ -36,6 +36,17 @@ public class DailyRecommendActivity extends BaseWatchActivity {
         // 标题栏要撑到浮动返回按钮的占位高度，否则按钮会压住列表第一行的封面
         com.qinghe.music163pro.util.WatchBackButton.applyTitleBarInset(
                 this, findViewById(R.id.tv_title));
+        // 2026-12-07：标题在「返回按钮 ↔ 右上角 ☰」之间居中
+        View titleBar = findViewById(R.id.layout_daily_title_bar);
+        TextView tvTitle = findViewById(R.id.tv_title);
+        if (titleBar != null && tvTitle != null) {
+            com.qinghe.music163pro.util.WatchBackButton.centerTitleBetweenActions(
+                    this, titleBar, tvTitle, dpToPx(30));
+        }
+        View btnMenu = findViewById(R.id.btn_daily_menu);
+        if (btnMenu != null) {
+            btnMenu.setOnClickListener(v -> showDailyMenu());
+        }
 
         tvStatus = findViewById(R.id.tv_status);
         listView = findViewById(R.id.lv_daily_songs);
@@ -88,6 +99,11 @@ public class DailyRecommendActivity extends BaseWatchActivity {
                 adapter.notifyDataSetChanged();
                 tvStatus.setText(result.isEmpty() ? "暂无推荐歌曲" : result.size() + " 首歌曲");
                 listView.setVisibility(result.isEmpty() ? View.GONE : View.VISIBLE);
+                // 2026-12-07：成功加载当天日推后存一份快照，供「浏览历史日推」回看
+                if (!result.isEmpty()) {
+                    com.qinghe.music163pro.util.DailyRecommendHistory.save(
+                            com.qinghe.music163pro.util.DailyRecommendHistory.today(), result);
+                }
             }
 
             @Override
@@ -96,6 +112,45 @@ public class DailyRecommendActivity extends BaseWatchActivity {
                 listView.setVisibility(View.GONE);
             }
         });
+    }
+
+    /** 右上角 ☰：只放必要项——浏览历史日推。 */
+    private void showDailyMenu() {
+        List<String> dates = com.qinghe.music163pro.util.DailyRecommendHistory.listDates();
+        final List<String> items = new ArrayList<>();
+        items.add("浏览历史日推");
+        for (String d : dates) {
+            items.add(d);
+        }
+        if (items.size() == 1) {
+            items.add("（暂无历史记录）");
+        }
+        com.qinghe.music163pro.util.WatchMenuDialog.show(this, "每日推荐",
+                items.toArray(new String[0]), which -> {
+                    if (which <= 0 || which >= items.size()) {
+                        return;
+                    }
+                    String picked = items.get(which);
+                    if (picked.startsWith("（")) {
+                        return;
+                    }
+                    loadHistoryDate(picked);
+                });
+    }
+
+    /** 加载指定日期的历史日推快照（不覆盖当天缓存）。 */
+    private void loadHistoryDate(String date) {
+        List<Song> history = com.qinghe.music163pro.util.DailyRecommendHistory.load(date);
+        if (history.isEmpty()) {
+            com.qinghe.music163pro.util.UiKit.toast(this, "该日期没有历史记录");
+            return;
+        }
+        songs.clear();
+        songs.addAll(history);
+        adapter.notifyDataSetChanged();
+        tvStatus.setText(date + " · " + history.size() + " 首（历史）");
+        listView.setVisibility(View.VISIBLE);
+        listView.setSelection(0);
     }
 
     private void playFromDailyRecommend(int index) {
