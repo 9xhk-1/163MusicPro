@@ -45,9 +45,10 @@ public class DailyRecommendActivity extends BaseWatchActivity {
             com.qinghe.music163pro.util.WatchBackButton.centerTitleBetweenActions(
                     this, titleBar, tvTitle, dpToPx(30));
         }
-        View btnMenu = findViewById(R.id.btn_daily_menu);
-        if (btnMenu != null) {
-            btnMenu.setOnClickListener(v -> showDailyMenu());
+        // 2026-12-07：只有一个功能，直接用历史图标一步跳转，不再套 ☰ 菜单多点一下
+        View btnHistory = findViewById(R.id.btn_daily_history);
+        if (btnHistory != null) {
+            btnHistory.setOnClickListener(v -> openDailyHistory());
         }
 
         tvStatus = findViewById(R.id.tv_status);
@@ -116,20 +117,14 @@ public class DailyRecommendActivity extends BaseWatchActivity {
         });
     }
 
-    /** 右上角 ☰：只放一项「浏览历史日推」，点开跳到日期选择页（不让日期铺满菜单）。 */
-    private void showDailyMenu() {
-        com.qinghe.music163pro.util.WatchMenuDialog.show(this, "每日推荐",
-                new String[]{"浏览历史日推"}, which -> {
-                    if (which != 0) {
-                        return;
-                    }
-                    if (com.qinghe.music163pro.util.DailyRecommendHistory.listDates().isEmpty()) {
-                        com.qinghe.music163pro.util.UiKit.toast(this, "暂无历史记录");
-                        return;
-                    }
-                    startActivityForResult(
-                            new Intent(this, DailyHistoryActivity.class), REQUEST_DAILY_HISTORY);
-                });
+    /** 右上角历史图标：一步跳到日期选择页。 */
+    private void openDailyHistory() {
+        if (com.qinghe.music163pro.util.DailyRecommendHistory.listDates().isEmpty()) {
+            com.qinghe.music163pro.util.UiKit.toast(this, "暂无历史记录");
+            return;
+        }
+        startActivityForResult(
+                new Intent(this, DailyHistoryActivity.class), REQUEST_DAILY_HISTORY);
     }
 
     @Override

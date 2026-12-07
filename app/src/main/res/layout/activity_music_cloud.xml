@@ -27,15 +27,15 @@
             android:textStyle="bold" />
 
         <ImageView
-            android:id="@+id/btn_cloud_menu"
+            android:id="@+id/btn_cloud_refresh"
             android:layout_width="30dp"
             android:layout_height="30dp"
             android:background="@drawable/bg_selectable_rounded"
             android:clickable="true"
-            android:contentDescription="更多"
+            android:contentDescription="刷新"
             android:focusable="true"
             android:padding="7dp"
-            android:src="@drawable/ic_menu"
+            android:src="@drawable/ic_refresh"
             app:tint="?attr/colorOnSurfaceVariant" />
     </LinearLayout>
 

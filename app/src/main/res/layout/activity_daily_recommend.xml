@@ -27,15 +27,15 @@
             android:textStyle="bold" />
 
         <ImageView
-            android:id="@+id/btn_daily_menu"
+            android:id="@+id/btn_daily_history"
             android:layout_width="30dp"
             android:layout_height="30dp"
             android:background="@drawable/bg_selectable_rounded"
             android:clickable="true"
-            android:contentDescription="更多"
+            android:contentDescription="浏览历史日推"
             android:focusable="true"
             android:padding="7dp"
-            android:src="@drawable/ic_menu"
+            android:src="@drawable/ic_history"
             app:tint="?attr/colorOnSurfaceVariant" />
     </LinearLayout>
 

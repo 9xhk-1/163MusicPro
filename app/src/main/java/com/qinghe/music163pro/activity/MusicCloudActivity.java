@@ -52,10 +52,10 @@ public class MusicCloudActivity extends BaseWatchActivity {
             com.qinghe.music163pro.util.WatchBackButton.centerTitleBetweenActions(
                     this, titleBar, tvTitle, dpToPx(30));
         }
-        View btnMenu = findViewById(R.id.btn_cloud_menu);
-        if (btnMenu != null) {
-            btnMenu.setOnClickListener(v -> com.qinghe.music163pro.util.WatchMenuDialog.show(
-                    this, "音乐云盘", new String[]{"刷新"}, which -> loadCloudItems()));
+        // 2026-12-07：只有一个功能，直接用刷新图标一步刷新，不再套 ☰ 菜单多点一下
+        View btnRefresh = findViewById(R.id.btn_cloud_refresh);
+        if (btnRefresh != null) {
+            btnRefresh.setOnClickListener(v -> loadCloudItems());
         }
 
         tvStatus = findViewById(R.id.tv_cloud_status);
