@@ -50,9 +50,12 @@ public class SongRecognitionActivity extends BaseWatchActivity {
     private static final int SAMPLE_RATE = 16000;
     private static final int BYTES_PER_SECOND = SAMPLE_RATE * 2;
     private static final int MIN_SECONDS = 3;
-    private static final int MANUAL_MAX_SECONDS = 10;
-    private static final int AUTO_CHUNK_SECONDS = 3;
-    private static final int AUTO_CHUNK_BYTES = BYTES_PER_SECOND * AUTO_CHUNK_SECONDS;
+    // 2026-12-07 时长改进：网易官方/MeloX 惯例 3~15s，参考 Prism 的多节点策略
+    // （4/8/12s 递进识别），把手动上限从 10s 提到 12s，自动模式改递进窗口。
+    private static final int MANUAL_MAX_SECONDS = 12;
+    private static final int AUTO_MAX_WINDOW_SECONDS = 12;
+    /** 自动模式递进窗口：第 1 次用 4s、第 2 次 8s、之后都用最近 12s。 */
+    private static final int[] AUTO_WINDOW_STEPS = {4, 8, AUTO_MAX_WINDOW_SECONDS};
     private static final String MESSAGE_RECORD_TOO_SHORT = "录音不能小于三秒";
 
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -254,27 +257,48 @@ public class SongRecognitionActivity extends BaseWatchActivity {
     }
 
     private void runAutoRecordingLoop(int sessionId) {
-        ByteArrayOutputStream chunkStream = new ByteArrayOutputStream();
+        // 2026-12-07 时长改进：参考 Prism 的多节点识别（4/8/12s 递进、命中即止）。
+        // 旧逻辑每 3s 切一个独立短块，频谱信息少、命中率低；且前面块失败后
+        // 后面的短块仍从头开始，重复劳动。改为**滚动保留最近 12s 音频**，
+        // 到达 4s / 8s 里程碑各识别一次，之后每 4s 用最近 12s 再识别，
+        // 每次都是更长、信息更全的窗口，命中即停。
+        ByteArrayOutputStream windowStream = new ByteArrayOutputStream();
         final long[] totalBytes = {0L};
+        final int[] stepIndex = {0};
+        final int[] nextTriggerSec = {AUTO_WINDOW_STEPS[0]};
+        final int maxWindowBytes = BYTES_PER_SECOND * AUTO_MAX_WINDOW_SECONDS;
         recordPcmUntilStopped(0, sessionId, bytes -> {
             totalBytes[0] += bytes.length;
             try {
-                chunkStream.write(bytes);
+                windowStream.write(bytes);
             } catch (Exception ignored) {
             }
-            byte[] buffered = chunkStream.toByteArray();
-            int offset = 0;
-            while (buffered.length - offset >= AUTO_CHUNK_BYTES) {
-                byte[] chunk = Arrays.copyOfRange(buffered, offset, offset + AUTO_CHUNK_BYTES);
-                offset += AUTO_CHUNK_BYTES;
-                enqueueAutoChunk(sessionId, chunk);
+            byte[] buffered = windowStream.toByteArray();
+            // 只保留最近 12s，避免内存无限增长
+            if (buffered.length > maxWindowBytes) {
+                windowStream.reset();
+                windowStream.write(buffered, buffered.length - maxWindowBytes, maxWindowBytes);
+                buffered = windowStream.toByteArray();
             }
-            if (offset > 0) {
-                chunkStream.reset();
-                if (buffered.length > offset) {
-                    chunkStream.write(buffered, offset, buffered.length - offset);
-                }
+
+            int recordedSeconds = (int) (totalBytes[0] / BYTES_PER_SECOND);
+            if (recordedSeconds < nextTriggerSec[0]) {
+                return;  // 未到下一个识别里程碑
             }
+            // 里程碑：4s / 8s / 12s，之后每 4s 用最近 12s 再识别一次
+            int windowSeconds = AUTO_WINDOW_STEPS[Math.min(stepIndex[0],
+                    AUTO_WINDOW_STEPS.length - 1)];
+            int wantBytes = Math.min(buffered.length, BYTES_PER_SECOND * windowSeconds);
+            byte[] chunk = Arrays.copyOfRange(buffered,
+                    buffered.length - wantBytes, buffered.length);
+            stepIndex[0]++;
+            // 下一次触发：还在递进阶段就走下一个里程碑，否则每 4s 一次
+            if (stepIndex[0] < AUTO_WINDOW_STEPS.length) {
+                nextTriggerSec[0] = AUTO_WINDOW_STEPS[stepIndex[0]];
+            } else {
+                nextTriggerSec[0] = recordedSeconds + 4;
+            }
+            enqueueAutoChunk(sessionId, chunk);
         });
 
         handler.post(() -> {
@@ -525,7 +549,7 @@ public class SongRecognitionActivity extends BaseWatchActivity {
         setCircleButtonState(com.qinghe.music163pro.util.UiKit.COLOR_ACCENT, true, "开始录音");
         tvMode.setText(isAutoMode() ? "当前模式：自动识别" : "当前模式：手动暂停");
         if (isAutoMode()) {
-            tvHint.setText("点一下开始持续监听\n每三秒自动识别一次");
+            tvHint.setText("点一下开始持续监听\n4/8/12 秒递进识别，命中即停");
         } else {
             tvHint.setText("点一下开始录音\n录音结束后进行识别");
         }
@@ -542,7 +566,7 @@ public class SongRecognitionActivity extends BaseWatchActivity {
 
     private void updateAutoRecordingUi() {
         setCircleButtonState(0xFFD32F2F, true, "停止识别");
-        tvHint.setText("正在持续监听\n每三秒自动识别一次");
+        tvHint.setText("正在持续监听\n4/8/12 秒递进识别，命中即停");
         tvStatus.setText("自动识别中，等待结果...");
     }
 
