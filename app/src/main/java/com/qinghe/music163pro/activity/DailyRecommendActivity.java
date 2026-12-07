@@ -23,6 +23,8 @@ import java.util.List;
  */
 public class DailyRecommendActivity extends BaseWatchActivity {
 
+    private static final int REQUEST_DAILY_HISTORY = 0x52;
+
     private final List<Song> songs = new ArrayList<>();
     private ArrayAdapter<Song> adapter;
     private TextView tvStatus;
@@ -114,28 +116,32 @@ public class DailyRecommendActivity extends BaseWatchActivity {
         });
     }
 
-    /** 右上角 ☰：只放必要项——浏览历史日推。 */
+    /** 右上角 ☰：只放一项「浏览历史日推」，点开跳到日期选择页（不让日期铺满菜单）。 */
     private void showDailyMenu() {
-        List<String> dates = com.qinghe.music163pro.util.DailyRecommendHistory.listDates();
-        final List<String> items = new ArrayList<>();
-        items.add("浏览历史日推");
-        for (String d : dates) {
-            items.add(d);
-        }
-        if (items.size() == 1) {
-            items.add("（暂无历史记录）");
-        }
         com.qinghe.music163pro.util.WatchMenuDialog.show(this, "每日推荐",
-                items.toArray(new String[0]), which -> {
-                    if (which <= 0 || which >= items.size()) {
+                new String[]{"浏览历史日推"}, which -> {
+                    if (which != 0) {
                         return;
                     }
-                    String picked = items.get(which);
-                    if (picked.startsWith("（")) {
+                    if (com.qinghe.music163pro.util.DailyRecommendHistory.listDates().isEmpty()) {
+                        com.qinghe.music163pro.util.UiKit.toast(this, "暂无历史记录");
                         return;
                     }
-                    loadHistoryDate(picked);
+                    startActivityForResult(
+                            new Intent(this, DailyHistoryActivity.class), REQUEST_DAILY_HISTORY);
                 });
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != REQUEST_DAILY_HISTORY || resultCode != RESULT_OK || data == null) {
+            return;
+        }
+        String date = data.getStringExtra(DailyHistoryActivity.EXTRA_RESULT_DATE);
+        if (date != null && !date.isEmpty()) {
+            loadHistoryDate(date);
+        }
     }
 
     /** 加载指定日期的历史日推快照（不覆盖当天缓存）。 */

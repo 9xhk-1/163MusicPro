@@ -93,6 +93,7 @@
         <activity android:name=".activity.MyPlaylistsActivity" android:exported="false" />
         <activity android:name=".activity.LocalPlaylistDetailActivity" android:exported="false" />
         <activity android:name=".activity.DailyRecommendActivity" android:exported="false" />
+        <activity android:name=".activity.DailyHistoryActivity" android:exported="false" />
         <activity android:name=".activity.MusicCloudActivity" android:exported="false" />
         <activity android:name=".activity.CloudUploadProgressActivity" android:exported="false" />
         <activity android:name=".activity.EditMoreActivity" android:exported="false" />

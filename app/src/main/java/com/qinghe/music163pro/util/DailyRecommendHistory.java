@@ -31,8 +31,8 @@ public final class DailyRecommendHistory {
 
     private static final String DIR_NAME = "163Music";
     private static final String SUB_DIR = "daily_history";
-    /** 最多保留天数，避免无限增长。 */
-    private static final int MAX_DAYS = 60;
+    /** 最多保留天数（2026-12-07 需求方：只留近 10 条）。 */
+    private static final int MAX_DAYS = 10;
     private static final SimpleDateFormat DATE_FMT =
             new SimpleDateFormat("yyyy-MM-dd", Locale.CHINA);
 
